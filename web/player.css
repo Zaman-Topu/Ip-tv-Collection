@@ -95,8 +95,9 @@ media-tooltip-group {
   height: 100%;
   container: media-root / inline-size;
   font-family:
-    Inter Variable,
-    Inter,
+    'Segoe UI Variable',
+    'Segoe UI',
+    Arial,
     ui-sans-serif,
     system-ui,
     sans-serif;
@@ -737,7 +738,7 @@ media-tooltip-group {
   translate: -50% -50%;
   transition-timing-function: ease-out;
   transition-duration: 150ms;
-  transition-property: opacity, height, width, outline-offset;
+  transition-property: opacity, outline-offset;
 
   &[data-orientation="horizontal"] {
     top: 50%;
@@ -812,12 +813,10 @@ media-tooltip-group {
 
   &[data-orientation="horizontal"] {
     width: var(--media-slider-buffer);
-    transition-property: width;
   }
 
   &[data-orientation="vertical"] {
     height: var(--media-slider-buffer);
-    transition-property: height;
   }
 }
 
