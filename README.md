@@ -142,26 +142,26 @@ https://raw.githubusercontent.com/Zaman-Topu/Ip-tv-Collection/main/epg.json
 *This repository runs automated Python status checkers every 2 days to verify stream integrity and keep the live database clean.*
 
 <!-- STATS:START -->
-> **Last Checked:** 2026-12-17 11:34 AM (BST)
+> **Last Checked:** 2026-12-18 03:56 AM (BST)
 > *Next automated live scan runs every 2 days via GitHub Actions.*
 
 | Status | Count | Percentage | Description |
 | :--- | :---: | :---: | :--- |
-| 🟢 **Active** | **8123** | 33.6% | Online and streaming globally. |
+| 🟢 **Active** | **8078** | 33.4% | Online and streaming globally. |
 | 🔵 **Local ISP / BDIX** | **1610** | 6.7% | Classified by local ISP/BDIX host; not verified from this runner. |
-| 🟡 **Geo-Blocked** | **7967** | 33.0% | Stream is online but restricted to specific countries. |
-| 🔴 **Down / Error** | **6451** | 26.7% | Server offline, timed out, or returning errors globally. |
-| 📺 **Total Tested** | **24151** | 100% | Total channels in the playlist. |
+| 🟡 **Geo-Blocked** | **8035** | 33.3% | Stream is online but restricted to specific countries. |
+| 🔴 **Down / Error** | **6429** | 26.6% | Server offline, timed out, or returning errors globally. |
+| 📺 **Total Tested** | **24152** | 100% | Total channels in the playlist. |
 
 <details>
 <summary><b>Show Visual Chart 📊</b></summary>
 
 ```mermaid
 pie title IPTV Channel Status Breakdown
-    "Active (🟢)" : 8123
+    "Active (🟢)" : 8078
     "Local ISP/BDIX (🔵)" : 1610
-    "Geo-Blocked (🟡)" : 7967
-    "Down (🔴)" : 6451
+    "Geo-Blocked (🟡)" : 8035
+    "Down (🔴)" : 6429
 ```
 </details>
 <!-- STATS:END -->
