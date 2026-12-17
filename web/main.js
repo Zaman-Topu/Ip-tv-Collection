@@ -555,6 +555,10 @@ function getStatus(ch) {
   return statusMap[ch._u] || 'unknown';
 }
 
+function isWorkingChannel(ch) {
+  return getStatus(ch) === 'active';
+}
+
 // ══════════════════════════════════════════
 //  FILTERS
 // ══════════════════════════════════════════
@@ -675,6 +679,7 @@ function mkPill(parent, label, active, onClick) {
 function applyFilters() {
   const q = fSearch.toLowerCase();
   filtered = allCh.filter(ch => {
+    if (!isWorkingChannel(ch)) return false;
     if (q && !ch.name.toLowerCase().includes(q)) return false;
     
     if (fCat === '⭐ Favorites') {
@@ -758,26 +763,19 @@ function renderNormalGrid() {
 }
 
 function getBannerBg(ch) {
-  if (!ch) return 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=1600&auto=format&fit=crop';
   const sub = (ch.subcat || '').toLowerCase();
   const name = (ch.name || '').toLowerCase();
-  
-  if (sub === 'sports' || name.includes('sports') || name.includes('cricket') || name.includes('football') || name.includes('t sports') || name.includes('tsports')) {
-    return 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=1600&auto=format&fit=crop';
-  }
-  if (sub === 'news' || name.includes('news') || name.includes('somoy') || name.includes('jamuna') || name.includes('independent') || name.includes('rtv')) {
-    return 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1600&auto=format&fit=crop';
-  }
-  if (sub === 'movies' || sub === 'natok/drama' || name.includes('movies') || name.includes('bioscope') || name.includes('cinema') || name.includes('zee bangla') || name.includes('star jalsha')) {
-    return 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1600&auto=format&fit=crop';
-  }
-  if (sub === 'kids' || name.includes('cartoon') || name.includes('disney') || name.includes('nickelodeon')) {
-    return 'https://images.unsplash.com/photo-1500964757637-c85e8a162699?q=80&w=1600&auto=format&fit=crop';
-  }
-  if (sub === 'religious' || name.includes('islam') || name.includes('makkah') || name.includes('madinah') || name.includes('peace')) {
-    return 'https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1600&auto=format&fit=crop';
-  }
-  return 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=1600&auto=format&fit=crop';
+  const accent = sub === 'sports' ? '#ffb703'
+    : sub === 'news' ? '#3767d8'
+    : sub === 'kids' ? '#21c78a'
+    : sub === 'religious' ? '#d6a94a'
+    : '#ef233c';
+  const label = (ch && ch.name ? ch.name : 'LIVE TV')
+    .replace(/[&<>"]/g, '')
+    .slice(0, 28)
+    .toUpperCase();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="600" viewBox="0 0 1600 600"><rect width="1600" height="600" fill="#08090d"/><rect x="1120" y="-80" width="420" height="760" transform="rotate(12 1120 -80)" fill="${accent}" opacity=".12"/><path d="M980 0L1600 0V600H760Z" fill="${accent}" opacity=".07"/><g fill="none" stroke="${accent}" stroke-width="8" opacity=".22"><circle cx="1340" cy="300" r="210"/><circle cx="1340" cy="300" r="130"/></g><text x="1128" y="330" fill="#f4f1e8" font-family="Arial,sans-serif" font-size="88" font-weight="900" text-anchor="middle">${label}</text></svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
 function stopHeroVideo() {
@@ -886,11 +884,8 @@ function setFeaturedChannel(ch) {
       logoEl.style.display = 'none';
     }
   }
-  
-  // Delay play by 1.5s to prevent segment fetch floods on fast carousel scrolls
-  heroPlayTimer = setTimeout(() => {
-    playHeroVideo(ch);
-  }, 1500);
+  // Static spotlight artwork avoids a second HLS stream and extra background memory use.
+  stopHeroVideo();
 }
 
 function initFeaturedBanner(channels) {
@@ -951,30 +946,31 @@ function initFeaturedBanner(channels) {
 function renderHomeRows() {
   if (!homeRows) return;
   homeRows.innerHTML = '';
+  const workingChannels = allCh.filter(isWorkingChannel);
   
   // Defensive check on favorites array
   const favsArray = Array.isArray(favorites) ? favorites : [];
   
   // A. Favorites (Safe checks)
-  const favChannels = favsArray.map(url => allCh.find(c => c && c._u === url)).filter(Boolean);
+  const favChannels = favsArray.map(url => workingChannels.find(c => c && c._u === url)).filter(Boolean);
   
   // B. Sports Action (Safe checks)
-  const sportsChannels = allCh.filter(c => c && c.subcat === 'Sports');
+  const sportsChannels = workingChannels.filter(c => c && c.subcat === 'Sports');
   
   // C. Bangladeshi Live TV (Safe checks)
-  const bdChannels = allCh.filter(c => c && c.country === 'Bangladesh');
+  const bdChannels = workingChannels.filter(c => c && c.country === 'Bangladesh');
   
   // D. Movies & Entertainment (Safe checks)
-  const moviesChannels = allCh.filter(c => c && (c.subcat === 'Movies' || c.subcat === 'Natok/Drama'));
+  const moviesChannels = workingChannels.filter(c => c && (c.subcat === 'Movies' || c.subcat === 'Natok/Drama'));
   
   // E. News Network (Safe checks)
-  const newsChannels = allCh.filter(c => c && c.subcat === 'News');
+  const newsChannels = workingChannels.filter(c => c && c.subcat === 'News');
   
   // F. Kids Zone (Safe checks)
-  const kidsChannels = allCh.filter(c => c && c.subcat === 'Kids');
+  const kidsChannels = workingChannels.filter(c => c && c.subcat === 'Kids');
 
   // G. Religious (Safe checks)
-  const religiousChannels = allCh.filter(c => c && c.subcat === 'Religious');
+  const religiousChannels = workingChannels.filter(c => c && c.subcat === 'Religious');
   
   // ── Initialize Auto-Scrolling Featured Spotlight ──
   if (featuredList.length === 0) {
@@ -1156,21 +1152,22 @@ function playStream(rawUrl, ch, viaProxy = false) {
   if (window._aoTimer) { clearTimeout(window._aoTimer); window._aoTimer = null; }
 
   function onErr(customMsg) {
+    if (activeCh !== ch) return;
     pErr.classList.add('show');
-    let newStatus = 'down';
     if (isPrivate) {
       errTxt.innerHTML = 'BDIX stream — open browser settings → Allow insecure content.';
     } else if (typeof customMsg === 'string') {
       errTxt.innerHTML = customMsg;
-      if (customMsg.includes('403') || customMsg.includes('Geo-blocked')) newStatus = 'blocked';
     } else {
       errTxt.textContent = 'Stream offline or geo-blocked. Try another channel.';
     }
-    // Dynamically update status and re-sort grid so dead/geo-blocked streams move to the bottom
-    if (statusMap[ch._u] !== newStatus) {
-      statusMap[ch._u] = newStatus;
-      applyFilters();
-    }
+    statusMap[ch._u] = 'down';
+    allCh = allCh.filter(channel => channel._u !== ch._u);
+    featuredList = featuredList.filter(channel => channel._u !== ch._u);
+    precalculateFilterData();
+    buildFilters();
+    applyFilters();
+    renderQueue(ch);
   }
 
   // Auto CORS fallback — silently retry via proxy on first CORS failure
@@ -1222,14 +1219,14 @@ function playStream(rawUrl, ch, viaProxy = false) {
   if (tryHls) {
     // ── HLS.js path (handles .m3u8, .m3u, and bare IPTV URLs) ─────────
     hlsInst = new Hls({
-      maxBufferLength: 20,        // 20s buffer (plenty for live, saves RAM)
-      maxMaxBufferLength: 40,
-      maxBufferSize: 15 * 1000 * 1000, // 15MB cap prevents low-RAM crashes
+      maxBufferLength: 12,
+      maxMaxBufferLength: 24,
+      maxBufferSize: 12 * 1000 * 1000,
       liveSyncDurationCount: 3,
-      liveMaxLatencyDurationCount: 10,
+      liveMaxLatencyDurationCount: 8,
       enableWorker: true,         // offload to Web Worker for low-end CPUs
       lowLatencyMode: false,
-      backBufferLength: 10,       // discard watched segments to free memory
+      backBufferLength: 6,
     });
     hlsInst.loadSource(streamUrl);
     hlsInst.attachMedia(vidEl);
@@ -1365,7 +1362,7 @@ function renderQueue(active) {
   const sc = s => s==='active'?4:s==='isp_bdix'?3:s==='blocked'?2:s==='unknown'?1:0;
   
   // Exclude the active channel itself by using correct operator precedence
-  let related = allCh.filter(c => (c.group === active.group || c.country === active.country) && c._u !== active._u);
+  let related = allCh.filter(c => isWorkingChannel(c) && (c.group === active.group || c.country === active.country) && c._u !== active._u);
   related.sort((a,b) => sc(getStatus(b)) - sc(getStatus(a)));
   
   // De-duplicate related channels by name and URL
@@ -1383,7 +1380,7 @@ function renderQueue(active) {
   }
   
   const limitedRelated = uniqueRelated.slice(0, 60);
-  const sorted = [active, ...limitedRelated];
+  const sorted = [...(isWorkingChannel(active) ? [active] : []), ...limitedRelated];
   
   qCnt.textContent = sorted.length;
   qList.innerHTML  = '';
@@ -1572,10 +1569,10 @@ async function loadDb() {
     await fetchStatus();
   }
 
-  // Filter out dead/down channels immediately to save up to 80% memory & CPU
+  // Keep only globally reachable streams; BDIX entries are heuristic/local-ISP
+  // classifications and cannot be verified for this viewer by the site.
   allCh = rawCh.filter(ch => {
-    const st = statusMap[ch._u] || 'unknown';
-    return st !== 'dead' && st !== 'down';
+    return isWorkingChannel(ch);
   });
 
   precalculateFilterData(); // pre-calculate unique cats and countries!

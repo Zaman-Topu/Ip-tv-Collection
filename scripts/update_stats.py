@@ -3,7 +3,7 @@ import aiohttp
 import re
 from datetime import datetime, timezone, timedelta
 import socket
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 import sys
 
 # Windows select() loop is limited to 64 file descriptors; limit semaphore concurrency on Windows to 45
@@ -132,21 +132,91 @@ def is_local_isp_stream(url):
 async def check_url(session, url):
     if is_local_isp_stream(url):
         return 'isp_bdix'
-        
+
+    headers = {
+        'Range': 'bytes=0-4095',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    }
+
+    async def fetch_sample(target):
+        async with session.get(target, headers=headers, timeout=8, allow_redirects=True) as resp:
+            sample = await resp.content.read(4096)
+            return resp.status, str(resp.url), resp.headers.get('Content-Type', '').lower(), sample
+
+    def failed_status(status, content_type, sample):
+        if status in (401, 403, 451):
+            return 'blocked'
+        if status not in (200, 206) or len(sample) < 16:
+            return 'down'
+        if 'text/html' in content_type or sample.lstrip().lower().startswith((b'<!doctype html', b'<html')):
+            return 'blocked'
+        return None
+
+    def is_hls_manifest(sample):
+        return sample.decode('utf-8-sig', errors='replace').lstrip().startswith('#EXTM3U')
+
     try:
-        headers = {'Range': 'bytes=0-100', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
-        async with session.get(url, headers=headers, timeout=8, allow_redirects=True) as resp:
-            if resp.status in (200, 206, 302, 301):
-                ctype = resp.headers.get('Content-Type', '').lower()
-                if 'text/html' in ctype:
-                    return 'blocked'
+        status, final_url, content_type, sample = await fetch_sample(url)
+        failure = failed_status(status, content_type, sample)
+        if failure:
+            return failure
+
+        for _ in range(2):
+            if not is_hls_manifest(sample):
+                if content_type.startswith('text/') and 'mpegurl' not in content_type:
+                    return 'down'
                 return 'active'
-            elif resp.status in (403, 401, 451):
-                return 'blocked'
-            else:
+
+            resource = next_hls_resource(sample.decode('utf-8-sig', errors='replace'))
+            if not resource:
                 return 'down'
+
+            resource_type, resource_url = resource
+            status, next_url, content_type, sample = await fetch_sample(urljoin(final_url, resource_url))
+            failure = failed_status(status, content_type, sample)
+            if failure:
+                return failure
+            final_url = next_url
+
+            if resource_type == 'playlist' and not is_hls_manifest(sample):
+                return 'down'
+            if resource_type == 'segment':
+                if is_hls_manifest(sample):
+                    continue
+                if content_type.startswith('text/') and 'mpegurl' not in content_type:
+                    return 'down'
+                return 'active'
+
+        return 'down'
     except Exception:
         return 'down'
+
+def next_hls_uri(lines, start):
+    for line in lines[start:]:
+        line = line.strip()
+        if line and not line.startswith('#'):
+            return line
+    return None
+
+def next_hls_resource(manifest):
+    lines = manifest.splitlines()
+
+    for index, line in enumerate(lines):
+        if line.strip().startswith('#EXT-X-STREAM-INF:'):
+            uri = next_hls_uri(lines, index + 1)
+            return ('playlist', uri) if uri else None
+
+    for index, line in enumerate(lines):
+        marker = line.strip()
+        if marker.startswith('#EXTINF:'):
+            uri = next_hls_uri(lines, index + 1)
+            return ('segment', uri) if uri else None
+        if marker.startswith('#EXT-X-PART:'):
+            match = re.search(r'\bURI="([^"]+)"', marker)
+            if match:
+                return 'segment', match.group(1)
+
+    return None
 
 async def fetch_playlist(session, url):
     try:
@@ -295,7 +365,7 @@ async def main():
 | Status | Count | Percentage | Description |
 | :--- | :---: | :---: | :--- |
 | 🟢 **Active** | **{active}** | {p_active:.1f}% | Online and streaming globally. |
-| 🔵 **Local ISP / BDIX** | **{isp_bdix}** | {p_isp:.1f}% | Local Bangladeshi ISP servers. Working perfectly if you are on that ISP. |
+| 🔵 **Local ISP / BDIX** | **{isp_bdix}** | {p_isp:.1f}% | Classified by local ISP/BDIX host; not verified from this runner. |
 | 🟡 **Geo-Blocked** | **{blocked}** | {p_blocked:.1f}% | Stream is online but restricted to specific countries. |
 | 🔴 **Down / Error** | **{down}** | {p_down:.1f}% | Server offline, timed out, or returning errors globally. |
 | 📺 **Total Tested** | **{total}** | 100% | Total channels in the playlist. |

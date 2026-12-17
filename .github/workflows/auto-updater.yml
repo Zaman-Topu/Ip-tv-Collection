@@ -7,6 +7,10 @@ on:
   workflow_dispatch:
     # Allows manual trigger
 
+concurrency:
+  group: playlist-data-updates
+  cancel-in-progress: false
+
 jobs:
   update-playlist:
     runs-on: ubuntu-latest
@@ -41,12 +45,15 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add README.md channel_status.json FINAL_IPTV_COMPLETE.m3u FINAL_IPTV_ACTIVE.m3u FINAL_IPTV_GEO.m3u FINAL_IPTV_DEAD.m3u FINAL_MOVIES_COMPLETE.m3u FINAL_EPG_COMPLETE.xml.gz
+          git status --short
+          git add -u
           
           if git diff --staged --quiet; then
             echo "No new channels or updates found."
           else
+            git diff --cached --check
             git commit -m "bot: auto-update playlist from sources and refresh stats"
-            git pull --rebase -X theirs
-            git push
+            git fetch origin main
+            git rebase -X theirs origin/main
+            git push origin HEAD:main
           fi
