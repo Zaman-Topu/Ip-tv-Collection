@@ -1,23 +1,30 @@
-name: Deploy to GitHub Pages & Build APK
+name: Check, Build & Deploy Web
 
+# One workflow: live scan -> typecheck -> lint -> test -> build -> GitHub Pages.
+# Runs on push to main, on manual start, and hourly (this repository is public;
+# change the cron to '0 */3 * * *' if the repository becomes private).
 on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '0 * * * *'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 jobs:
   build:
+    name: Check, scan and build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,17 +32,61 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: web/package-lock.json
 
       - name: Install dependencies
+        working-directory: web
         run: npm ci
-        working-directory: web
 
-      - name: Build
-        run: npm run build
+      - name: Fetch previous status.json from the live site (not committed)
         working-directory: web
+        run: |
+          mkdir -p .cache public
+          got=""
+          for url in \
+            "https://zaman-topu.is-a.dev/Ip-tv-Collection/status.json" \
+            "https://zaman-topu.github.io/Ip-tv-Collection/status.json"; do
+            if curl -fsSL --max-time 60 --retry 1 "$url" -o .cache/status.prev.json; then
+              echo "Previous status: $url"
+              got="yes"
+              break
+            fi
+          done
+          if [ -z "$got" ]; then
+            echo "No previous status.json yet; starting from scratch."
+            rm -f .cache/status.prev.json
+          fi
+
+      - name: Live scan (manifest -> variant -> segment, CORS, HTTPS)
+        working-directory: web
+        timeout-minutes: 9
+        run: |
+          PREV=""
+          if [ -f .cache/status.prev.json ]; then PREV="--prev .cache/status.prev.json"; fi
+          node scripts/scan.mjs $PREV --out public/status.json --concurrency 160 --timeout 6000 --sub-timeout 5000 --budget 420
+
+      - name: Typecheck, lint and test
+        working-directory: web
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Build site + split catalog
+        working-directory: web
+        run: |
+          node scripts/split-status.mjs
+          npm run build
+
+      - name: Verify build output
+        working-directory: web
+        run: |
+          test -f dist/index.html
+          test -f dist/catalog.json
+          test -f dist/status.json
+          echo "Build OK"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -46,6 +97,7 @@ jobs:
           path: web/dist
 
   deploy:
+    name: Deploy to GitHub Pages
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -55,40 +107,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-  build-apk:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-
-      - name: Install dependencies
-        run: flutter pub get
-        working-directory: bug_tv_app
-
-      - name: Build APK
-        run: flutter build apk --release
-        working-directory: bug_tv_app
-
-      - name: Create or Update GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: "BUG TV Release"
-          body: "Latest compiled release of BUG TV WebView Player for Android TV Box."
-          files: bug_tv_app/build/app/outputs/flutter-apk/app-release.apk
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

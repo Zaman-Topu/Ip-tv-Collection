@@ -60,7 +60,7 @@ Ip-tv-Collection/
 │   ├── update_stats.py       # Live URL scanner + active/geo/dead split
 │   ├── generate_epg.py       # Active playlist to epg.json mapper
 │   └── epg_generator.py      # Full EPG XMLTV archive builder
-├── web/                      # Web player (Vite + Video.js)
+├── web/                      # Web player (Vite + TypeScript + hls.js, see web/README.md)
 ├── custom_playlist.m3u       # Protected custom channels (never overwritten)
 ├── FINAL_IPTV_ACTIVE.m3u     # Live + ISP/BDIX verified streams
 ├── FINAL_IPTV_GEO.m3u        # Geo-restricted but reachable streams
@@ -82,7 +82,7 @@ Ip-tv-Collection/
   - [`scripts/generate_epg.py`](scripts/generate_epg.py)
   - [`scripts/epg_generator.py`](scripts/epg_generator.py)
 - **Delivery Clients**
-  - [`web/`](web/) — browser player frontend
+  - [`web/`](web/) — browser player frontend (setup, deploy and channel guide: [`web/README.md`](web/README.md))
   - [`bug_tv_app/`](bug_tv_app/) — Flutter Android TV app
 
 ---

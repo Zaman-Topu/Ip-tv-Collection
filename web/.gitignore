@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# generated data (built by scripts/scan.mjs + scripts/split-status.mjs)
+public/status.json
+public/catalog.json
+public/streams/
+public/logos/
+.cache/

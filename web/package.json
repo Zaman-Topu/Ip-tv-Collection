@@ -1,17 +1,24 @@
 {
-  "name": "web",
-  "version": "0.0.0",
+  "name": "bugtv-web",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src scripts tests",
+    "test": "node --test",
+    "scan": "node scripts/scan.mjs",
+    "scan:offline": "node scripts/scan.mjs --offline"
   },
   "devDependencies": {
+    "oxlint": "^1.42.0",
+    "typescript": "^5.9.3",
     "vite": "^8.0.12"
   },
   "dependencies": {
-    "video.js": "^8.23.8"
+    "hls.js": "^1.7.5"
   }
 }

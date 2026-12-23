@@ -22,15 +22,30 @@ It combines a large live channel catalog with status awareness, country/category
 
 Users commonly browse categories or search, select a channel, inspect its live status, and start playback from the remote or keyboard. The interface must perform well on low-end TVs and maintain a practical focus/hover model for D-pad navigation.
 
+## Stack
+
+Vite + TypeScript static site in `web/` (no framework, no backend), deployed to GitHub
+Pages by `.github/workflows/deploy.yml`. A Node scanner (`web/scripts/scan.mjs`) checks
+every source on GitHub Actions and generates the served data files. hls.js is loaded on
+the first play; Safari/iOS use native HLS.
+
 ## Capabilities and Constraints
 
-- Loads active, geo, and complete M3U databases.
-- Provides search, category, country, quick subcategory, favorites, and reset filters.
-- Shows active/geo/dead status where channel-status data exists.
-- Plays HLS and standard video streams with proxy and quality controls.
-- Retains favorites and cached M3U data in local storage.
-- Preserves existing TV D-pad/keyboard navigation behavior.
+- Reads all playlist sources through the scanner; groups backup URLs per channel by
+  normalised name. Nothing from the playlists is deleted.
+- Source states: live, unverified (timeout, 401/403/429/451, geo), incompatible (http,
+  no CORS, DASH, DRM, non-HLS format), dead (3 hard failures in a row). Live and
+  unverified are shown first; the rest sit behind the "Show all sources" switch.
+- Provides search, scope chips (All, Live now, Favorites, Recent), canonical category
+  chips, and URL state for every filter.
+- Virtualized channel grid with lazy logos and monogram fallback.
+- Player: play/pause, volume, quality, fullscreen, picture-in-picture, next/previous,
+  one retry per source, automatic backup fallback, loading and error states, keyboard
+  and TV remote keys. No proxy and no re-streaming.
+- Retains favorites, recently watched channels and volume in local storage.
 - Avoids invented stream availability, channel claims, or commercial features.
+- The published site and `status.json` are public; no tokens or credentials are added
+  by this project.
 
 ## Brand Commitments
 
@@ -41,10 +56,13 @@ Users commonly browse categories or search, select a channel, inspect its live s
 ## Evidence on Hand
 
 - Web entry point: `web/index.html`
-- Web behavior: `web/main.js`
-- Existing styles: `web/style.css` and `web/player.css`
+- Web behavior: `web/src/main.ts`, `web/src/player.ts`, `web/src/grid.ts`
+- Web styles: `web/src/style.css`
+- Scanner and data split: `web/scripts/scan.mjs`, `web/scripts/split-status.mjs`
+- Build plan and data counts: `PLAN.md`
 - Active, complete, geo, dead, and movie M3U playlists at repository root.
-- `channel_status.json` and `epg.json`.
+- `channel_status.json` (legacy map, used only for local offline seeds) and `epg.json`.
+- English/Bangla operating guide: `web/README.md`
 
 ## Product Principles
 

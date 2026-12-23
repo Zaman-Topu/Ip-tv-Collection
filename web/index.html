@@ -1,1385 +1,194 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<!--
-THESIS: BUG TV becomes an edition wall for live television: dense channel art, decisive live status, and direct playback replace the old floating pill treatment.
-OWN-WORLD: Near-black broadcast surfaces, silkscreen red, warm signal amber, repeated channel frames, and sharp editorial rules.
-STORY: Visitors identify what is on, filter the catalog, and start a channel in one or two remote actions.
-FIRST VIEWPORT: Compact top rail, a wide live spotlight, immediate filters, and dense horizontal channel editions.
-FORM: Cinematic Edition Wall, selected for a television-first catalog with low decoration and strong status hierarchy.
--->
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <!-- SEO & Meta Tags -->
-  <title>BUG TV | Watch Live Sports, Movies & 2000+ Channels Free</title>
-  <meta name="description" content="BUG TV is the ultimate free live TV platform. Watch over 2000+ live TV channels, trending sports, news, and kids entertainment for free. High-quality streaming with anti-lag servers.">
-  <meta name="keywords" content="BUG TV, Live TV, Free IPTV, Bangladesh TV, Live Sports, Cricket Live, Football Live, Free Channels, Bug Mohol">
-  <meta name="author" content="Zaman Topu (BUG MOHOL)">
-  <meta name="robots" content="index, follow">
-  <meta name="language" content="English">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="BUG TV — search and watch live TV channels from the BUG TV IPTV collection." />
+    <title>BUG TV — Live Channels</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/src/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M16.5 16.5 21 21" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" /></symbol>
+      <symbol id="i-star-on" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="currentColor" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.4" /></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14" /><path d="M19 6.2v11.6L9 12z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14" /><path d="M5 6.2v11.6L15 12z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" stroke="none" /><path d="M15.5 9a4.2 4.2 0 010 6M18.3 6.4a8 8 0 010 11.2" /></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" stroke="none" /><path d="M16 9.5l5 5M21 9.5l-5 5" /></symbol>
+      <symbol id="i-pip" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><rect x="12" y="11.5" width="7" height="5.5" rx="1" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></symbol>
+      <symbol id="i-full-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.4-5.7" /><path d="M20 4v5h-5" /></symbol>
+    </svg>
 
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://zaman-topu.github.io/Ip-tv-Collection/web/">
-  <meta property="og:title" content="BUG TV | Watch Live TV & Sports Free">
-  <meta property="og:description" content="Watch 2000+ live TV channels, sports, and news on BUG TV. Fastest streaming with BDIX support.">
-  <meta property="og:image" content="/favicon.svg">
-  
-  <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://zaman-topu.github.io/Ip-tv-Collection/web/">
-  <meta property="twitter:title" content="BUG TV | Watch Live TV & Sports Free">
-  <meta property="twitter:description" content="Watch 2000+ live TV channels, sports, and news on BUG TV. Fastest streaming with BDIX support.">
-  <meta property="twitter:image" content="/favicon.svg">
+    <a class="skip-link" href="#browse">Skip to channels</a>
 
-  <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#ff0055" />
-  <link rel="stylesheet" href="./style.css" />
-  <link rel="stylesheet" href="./player.css" />
-  <script type="module" src="https://cdn.jsdelivr.net/npm/@videojs/html/cdn/video.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.0/dist/hls.min.js"></script>
-  <style>
-    /* ── RESET & VARIABLES ── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    
-    :root {
-      --bg: #060608;
-      --bg-card: rgba(18, 16, 26, 0.95);
-      --bg-glass: rgba(10, 10, 12, 0.7);
-      --border: rgba(255, 255, 255, 0.05);
-      --border-glow: rgba(229, 9, 20, 0.2);
-      --red: #e50914;
-      --red-gradient: linear-gradient(135deg, #e50914, #ff2a4b);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --font-text: 'Segoe UI Variable', 'Segoe UI', Arial, sans-serif;
-      --font-title: 'Segoe UI Variable', 'Segoe UI', Arial, sans-serif;
-      --glass-border: rgba(255, 255, 255, 0.08);
-      --shadow-premium: 0 10px 30px rgba(0, 0, 0, 0.7);
-      --neon-red: rgba(229, 9, 20, 0.6);
-    }
-    
-    html { scroll-behavior: smooth; }
-    
-    body {
-      font-family: var(--font-text);
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-      min-height: 100vh;
-      position: relative;
-    }
-
-    /* Ambient Background Glowing Blobs (Pure CSS, 60fps) */
-    body::before {
-      content: ''; position: fixed; top: -10%; left: -10%; width: 45%; height: 45%;
-      background: radial-gradient(circle, rgba(229, 9, 20, 0.07) 0%, transparent 70%);
-      pointer-events: none; z-index: -1;
-    }
-    body::after {
-      content: ''; position: fixed; bottom: -10%; right: -10%; width: 45%; height: 45%;
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.05) 0%, transparent 70%);
-      pointer-events: none; z-index: -1;
-    }
-
-    img { display: block; max-width: 100%; }
-    button { font-family: var(--font-text); cursor: pointer; border: none; background: none; color: inherit; }
-    a { color: inherit; text-decoration: none; }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
-
-    /* ── NAVBAR (Premium Floating Capsule Pill) ── */
-    #nav {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 48px);
-      max-width: 1640px;
-      z-index: 300;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 32px;
-      height: 68px;
-      background: var(--bg-glass);
-      backdrop-filter: blur(24px);
-      border: 1px solid var(--glass-border);
-      border-radius: 99px;
-      box-shadow: 
-        0 10px 40px rgba(0, 0, 0, 0.6),
-        0 0 0 1px rgba(255, 255, 255, 0.02) inset;
-      transition: all 0.3s ease;
-    }
-    
-    .nav-left { display: flex; align-items: center; gap: 50px; }
-
-    /* Logo & Live Badge */
-    .logo { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
-    .logo-img { height: 36px; object-fit: contain; }
-    
-    .live-dot {
-      background: rgba(229, 9, 20, 0.1); color: var(--red);
-      padding: 4px 10px; border-radius: 20px;
-      font-size: 11px; font-weight: 800; font-family: var(--font-title);
-      display: flex; align-items: center; gap: 6px;
-      border: 1px solid rgba(229, 9, 20, 0.25);
-      letter-spacing: 0.5px;
-    }
-    .live-dot::before {
-      content: ''; width: 7px; height: 7px; border-radius: 50%;
-      background: var(--red); animation: blink 1.5s ease infinite;
-      box-shadow: none;
-    }
-    @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .3; transform: scale(.8); } }
-    
-    /* Menu Links */
-    .nav-menu { display: flex; align-items: center; gap: 8px; }
-    .nav-link {
-      display: flex; align-items: center; gap: 8px;
-      color: var(--muted); font-size: 14px; font-weight: 600;
-      padding: 10px 18px; border-radius: 12px;
-      transition: all 0.25s ease;
-    }
-    .nav-link svg { width: 16px; height: 16px; opacity: 0.6; transition: all 0.25s ease; }
-    .nav-link:hover, .nav-link:focus { color: #fff; background: rgba(255, 255, 255, 0.04); outline: none; }
-    .nav-link:hover svg, .nav-link:focus svg { opacity: 1; }
-    .nav-link.active { color: #fff; background: rgba(255, 255, 255, 0.08); font-weight: 700; }
-    
-    .nav-sports {
-      position: relative; color: #ff9800;
-      background: rgba(255, 152, 0, 0.04); border: 1px solid rgba(255, 152, 0, 0.1);
-    }
-    .nav-sports svg { opacity: 1; stroke: #ff9800; }
-    .nav-sports:hover, .nav-sports:focus { background: rgba(255, 152, 0, 0.1); border-color: rgba(255,152,0,0.25); }
-    .nav-sports.active { background: linear-gradient(135deg, #e65100, #ff9800); color: #fff; border-color: transparent; }
-    .nav-sports.active svg { stroke: #fff; }
-    
-    .hot-badge {
-      position: absolute; top: -6px; right: -6px;
-      background: var(--red); color: #fff;
-      font-size: 8px; font-weight: 900; padding: 2px 5px; border-radius: 8px;
-      box-shadow: none; animation: pulse 2s infinite;
-    }
-    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-    
-    .nav-stat {
-      display: flex; align-items: center; gap: 10px;
-      font-size: 12px; font-weight: 600; color: var(--muted);
-      padding: 6px 14px; background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--glass-border); border-radius: 99px;
-      flex-shrink: 0;
-    }
-    .nav-stat svg {
-      width: 18px; height: 18px; stroke: var(--red); opacity: 0.85; flex-shrink: 0;
-    }
-    .nav-stat div {
-      white-space: nowrap;
-    }
-    .nav-stat span { color: #fff; font-weight: 800; }
-    #stat-c { color: var(--red); }
-
-    /* ── APP LAYOUT ── */
-    #app { padding-top: 108px; min-height: 80vh; }
-    .wrap { max-width: 1720px; margin: 0 auto; padding: 0 40px 40px; }
-
-    /* ═══════════════════════════════════════════
-       CINEMATIC VIDEO PLAYER (Netflix/Theatre)
-       ═══════════════════════════════════════════ */
-    #player-wrap {
-      display: none; margin-bottom: 30px;
-      animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    #player-wrap.show { display: block; }
-
-    #player-layout {
-      display: flex; flex-direction: column;
-      background: #000; border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px; overflow: hidden;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
-    }
-    @media(min-width: 1024px) {
-      #player-layout { display: block; position: relative; padding-right: 380px; }
-    }
-
-    #player-left {
-      flex: 1; min-width: 0; display: flex; flex-direction: column;
-    }
-    #vbox { position: relative; width: 100%; background: #000; }
-    #vbox::before { content: ''; display: block; padding-top: 56.25%; }
-    
-    #vid-player {
-      position: absolute !important; inset: 0; width: 100%; height: 100%;
-    }
-    #vid-player video { width: 100%; height: 100%; object-fit: contain; }
-
-    /* Error Overlay */
-    #p-err {
-      display: none; position: absolute; inset: 0; z-index: 6;
-      background: rgba(8, 8, 10, 0.96);
-      flex-direction: column; align-items: center; justify-content: center;
-      gap: 12px; padding: 20px; text-align: center;
-    }
-    #p-err.show { display: flex; }
-    #p-err .err-icon { font-size: 40px; margin-bottom: 5px; }
-    #p-err h3 { font-size: 18px; color: var(--red); font-family: var(--font-title); font-weight: 800; }
-    #p-err p { font-size: 13px; color: var(--muted); max-width: 320px; }
-    #btn-proxy {
-      background: var(--red-gradient); color: #fff; font-size: 13px; font-weight: 700;
-      padding: 10px 24px; border-radius: 8px; margin-top: 10px;
-      box-shadow: none; transition: all 0.2s ease;
-    }
-    #btn-proxy:hover { transform: translateY(-1px); box-shadow: none; }
-
-    /* Player Close Button */
-    #p-close {
-      position: absolute; top: 16px; right: 16px; z-index: 10;
-      background: rgba(0, 0, 0, 0.6); color: #fff;
-      width: 36px; height: 36px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 14px; transition: all 0.2s;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(8px);
-    }
-    #p-close:hover { background: var(--red); border-color: var(--red); transform: rotate(90deg); }
-
-    /* Info Bar under Video */
-    #p-info-bar {
-      padding: 20px 30px; display: flex; align-items: center; gap: 20px;
-      background: rgba(12, 12, 16, 0.95);
-      border-top: 1px solid rgba(255, 255, 255, 0.04);
-    }
-    #pi-logo {
-      width: 70px; height: 46px; object-fit: contain;
-      border-radius: 8px; background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.06); padding: 4px;
-    }
-    #pi-text { flex: 1; min-width: 0; }
-    #pi-title {
-      font-size: 20px; font-family: var(--font-title); font-weight: 800;
-      overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-      margin-bottom: 4px;
-    }
-    #pi-sub { display: flex; align-items: center; gap: 8px; }
-    .pi-tag {
-      font-size: 11px; font-weight: 700; color: var(--muted);
-      padding: 4px 10px; background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 6px;
-      text-transform: uppercase;
-    }
-
-    #quality-wrap select {
-      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #fff; border-radius: 8px; padding: 6px 12px; font-size: 12px;
-      font-weight: 600; outline: none; cursor: pointer;
-    }
-    #btn-report {
-      padding: 8px 16px; border-radius: 8px; background: rgba(229, 9, 20, 0.1);
-      color: var(--red); border: 1px solid rgba(229, 9, 20, 0.2); font-weight: 700;
-      font-size: 12px; display: flex; align-items: center; gap: 6px;
-    }
-    #btn-report:hover { background: rgba(229, 9, 20, 0.15); transform: translateY(-1px); }
-
-    /* Player Right Column: Related Channels Queue */
-    #queue-col {
-      width: 100%; background: #08080a; max-height: 380px; display: flex; flex-direction: column;
-    }
-    @media(min-width: 1024px) {
-      #queue-col {
-        position: absolute; top: 0; right: 0; bottom: 0; width: 380px; max-height: none;
-        border-left: 1px solid rgba(255, 255, 255, 0.05);
-      }
-    }
-    .q-head {
-      padding: 16px 20px; font-size: 11px; font-family: var(--font-title); font-weight: 800;
-      color: var(--muted); letter-spacing: 1.5px; border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    #q-cnt {
-      background: rgba(229, 9, 20, 0.15); color: var(--red); padding: 2px 8px;
-      border-radius: 12px; font-size: 10px; font-weight: 800;
-    }
-    #q-list { overflow-y: auto; flex: 1; padding: 10px; }
-    
-    .qi {
-      display: flex; align-items: center; gap: 12px; padding: 8px; margin-bottom: 4px;
-      border-radius: 10px; cursor: pointer; transition: all 0.2s ease;
-      background: transparent; border-left: 3px solid transparent;
-    }
-    .qi:hover { background: rgba(255, 255, 255, 0.03); }
-    .qi.on { background: rgba(229, 9, 20, 0.06); border-left-color: var(--red); }
-    .qi-thumb {
-      width: 50px; height: 34px; object-fit: contain; border-radius: 6px;
-      background: #000; padding: 2px;
-    }
-    .qi-n { font-size: 13px; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .qi-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* ═══════════════════════════════════════════
-       HERO BANNER SPOTLIGHT (Netflix/Crunchyroll)
-       ═══════════════════════════════════════════ */
-    .hero-banner {
-      position: relative; width: 100%; border-radius: 20px; overflow: hidden;
-      margin-bottom: 30px; aspect-ratio: 21/9; min-height: 320px;
-      display: flex; align-items: center;
-      background-color: #060608;
-      background-image: url('https://images.unsplash.com/photo-1540747737956-378723c03095?q=80&w=1600&auto=format&fit=crop');
-      background-size: cover;
-      background-position: center 35%;
-      box-shadow: var(--shadow-premium);
-      border: 1px solid var(--border);
-    }
-    .hero-bg-overlay {
-      position: absolute; inset: 0; z-index: 1;
-      background: 
-        linear-gradient(to right, rgba(6, 6, 8, 0.98) 35%, rgba(6, 6, 8, 0.75) 60%, rgba(6, 6, 8, 0.3) 100%),
-        linear-gradient(to top, rgba(6, 6, 8, 1) 0%, rgba(6, 6, 8, 0) 40%);
-    }
-    .hero-video {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      min-width: 100%;
-      min-height: 100%;
-      width: auto;
-      height: auto;
-      object-fit: cover;
-      z-index: 0;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 1s ease-in-out;
-    }
-    .hero-video.playing {
-      opacity: 0.35;
-    }
-    .hero-badge-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 4px;
-    }
-    .hero-logo {
-      height: 32px;
-      max-width: 100px;
-      object-fit: contain;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 2px 6px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .hero-content {
-      position: relative; z-index: 2; max-width: 600px; padding: 40px 60px;
-      display: flex; flex-direction: column; gap: 16px;
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-    .hero-content.fade-out {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    .hero-badge {
-      font-size: 11px; font-weight: 800; letter-spacing: 2px; color: var(--red);
-      text-transform: uppercase;
-    }
-    .hero-title {
-      font-size: 42px; font-family: var(--font-title); font-weight: 900; line-height: 1.1;
-      letter-spacing: -1px; text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    }
-    .hero-desc {
-      font-size: 14px; color: var(--muted); line-height: 1.5;
-    }
-    .hero-actions { display: flex; align-items: center; gap: 16px; }
-    .hero-btn {
-      display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800;
-      padding: 12px 28px; border-radius: 8px; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .btn-play { background: #fff; color: #000; }
-    .btn-play:hover { background: var(--red); color: #fff; transform: translateY(-2px); box-shadow: none; }
-    .hero-live-status {
-      font-size: 11px; font-weight: 800; color: #10b981;
-      padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.3);
-      display: flex; align-items: center; gap: 6px;
-    }
-    .hero-live-status::before {
-      content: ''; width: 6px; height: 6px; border-radius: 50%; background: #10b981;
-      animation: blink 1.5s ease infinite;
-    }
-
-    /* ═══════════════════════════════════════════
-       FILTERS PANEL
-       ═══════════════════════════════════════════ */
-    #filters {
-      background: transparent;
-      border: none;
-      padding: 0;
-      margin-bottom: 45px;
-      box-shadow: none;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .f-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-    .f-row:last-child { margin-bottom: 0; }
-
-    .srch-w { position: relative; flex: 1; min-width: 280px; }
-    .srch-w svg {
-      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-      width: 18px; height: 18px; fill: var(--muted); pointer-events: none;
-      transition: fill 0.25s ease;
-    }
-    .srch-w:focus-within svg { fill: var(--red); }
-    #srch {
-      width: 100%; 
-      background: rgba(255, 255, 255, 0.03); 
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #fff; 
-      padding: 12px 16px 12px 48px; 
-      border-radius: 99px;
-      font-size: 14px; 
-      font-family: var(--font-text); 
-      outline: none;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
-      font-weight: 500;
-    }
-    #srch:focus { 
-      border-color: var(--red); 
-      box-shadow: none;
-      background: rgba(255, 255, 255, 0.06); 
-    }
-    #srch::placeholder { color: rgba(255, 255, 255, 0.3); }
-
-    .fsel {
-      background: rgba(255, 255, 255, 0.03); 
-      border: 1px solid rgba(255, 255, 255, 0.08); 
-      color: #fff;
-      padding: 12px 24px; 
-      border-radius: 99px; 
-      font-size: 13px; 
-      font-family: var(--font-text);
-      font-weight: 600; 
-      outline: none; 
-      cursor: pointer; 
-      transition: all 0.3s ease;
-      appearance: none;
-      -webkit-appearance: none;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-      background-repeat: no-repeat;
-      background-position: right 18px center;
-      background-size: 10px;
-      padding-right: 40px;
-    }
-    .fsel:focus { border-color: var(--red); box-shadow: none; }
-    .fsel:hover { background: rgba(255, 255, 255, 0.06); }
-    .fsel option { background: #0c0b11; color: #fff; }
-
-    #breset {
-      background: rgba(229, 9, 20, 0.08); 
-      border: 1px solid rgba(229, 9, 20, 0.2);
-      color: var(--red); 
-      font-size: 13px; 
-      font-weight: 700; 
-      padding: 12px 24px;
-      border-radius: 99px; 
-      transition: all 0.3s ease;
-    }
-    #breset:hover { 
-      background: var(--red-gradient); 
-      border-color: transparent; 
-      color: #fff; 
-      box-shadow: none;
-      transform: translateY(-1px);
-    }
-
-    /* Scrollable Horizontal Pill Rows */
-    .f-row.scroll { 
-      flex-wrap: nowrap; 
-      overflow-x: auto; 
-      padding-bottom: 4px; 
-      scrollbar-width: none; 
-      mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-    }
-    .f-row.scroll::-webkit-scrollbar { display: none; }
-
-    .pill {
-      background: rgba(255, 255, 255, 0.02); 
-      border: 1px solid rgba(255, 255, 255, 0.05); 
-      color: rgba(255, 255, 255, 0.55);
-      font-size: 13px; 
-      font-weight: 600; 
-      padding: 10px 22px; 
-      border-radius: 99px;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); 
-      white-space: nowrap; 
-      cursor: pointer; 
-      flex-shrink: 0;
-    }
-    .pill:hover { background: rgba(255, 255, 255, 0.06); color: #fff; transform: translateY(-1px); }
-    .pill.on { 
-      background: var(--red-gradient); 
-      border-color: transparent; 
-      color: #fff; 
-      box-shadow: none;
-    }
-
-    /* ── NETFLIX STYLE HORIZONTAL ROW CAROUSELS ── */
-    .row-container { margin-bottom: 40px; display: flex; flex-direction: column; gap: 14px; }
-    .row-title {
-      font-size: 22px; font-family: var(--font-title); font-weight: 850; color: #fff;
-      letter-spacing: -0.4px; padding-left: 4px;
-    }
-    .row-scroller {
-      display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none;
-      scroll-snap-type: x mandatory; padding: 12px 4px;
-      scroll-behavior: smooth;
-      mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-    }
-    .row-scroller::-webkit-scrollbar { display: none; }
-
-    /* ═══════════════════════════════════════════
-       PREMIUM GRID / CARD DESIGN
-       ═══════════════════════════════════════════ */
-    #grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px;
-    }
-    @media(max-width: 400px) { #grid { grid-template-columns: repeat(3, 1fr); gap: 10px; } }
-    @media(min-width: 1024px) { #grid { grid-template-columns: repeat(auto-fill, minmax(174px, 1fr)); gap: 20px; } }
-
-    .card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; overflow: hidden; cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-      display: flex; flex-direction: column; outline: none;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-      position: relative; flex-shrink: 0;
-      scroll-snap-align: start;
-    }
-    .row-scroller .card { width: 174px; }
-    @media(max-width: 768px) { .row-scroller .card { width: 130px; } }
-
-    .card:hover, .card:focus {
-      background: rgba(24, 22, 34, 0.98);
-      transform: translateY(-5px);
-      border-color: var(--border-glow);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-    }
-    .card:focus {
-      outline: 3px solid var(--red); outline-offset: 2px;
-    }
-    .card:active { transform: scale(0.97); }
-
-    .fav-btn {
-      position: absolute; top: 8px; right: 8px; width: 28px; height: 28px;
-      background: rgba(0, 0, 0, 0.55); border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      color: rgba(255, 255, 255, 0.4); font-size: 14px; z-index: 10;
-      transition: all 0.2s; border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .fav-btn:hover { background: rgba(0, 0, 0, 0.8); color: #fff; transform: scale(1.1); }
-    .fav-btn.active { color: #facc15; border-color: rgba(250, 204, 21, 0.3); }
-
-    .c-img {
-      flex: 1; display: flex; align-items: center; justify-content: center;
-      padding: 16px; background: rgba(0, 0, 0, 0.2); position: relative;
-      aspect-ratio: 16/10;
-    }
-    .c-img img { max-width: 100%; max-height: 52px; object-fit: contain; transition: transform 0.3s; }
-    .card:hover .c-img img, .card:focus .c-img img { transform: scale(1.08); }
-    
-    .c-info { padding: 12px 14px; border-top: 1px solid rgba(255, 255, 255, 0.02); background: rgba(0, 0, 0, 0.1); }
-    .c-name {
-      font-size: 12.5px; font-weight: 800; font-family: var(--font-title);
-      overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-      color: #fff; margin-bottom: 2px;
-    }
-    .c-sub { font-size: 10px; color: var(--muted); font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-
-    .badge {
-      position: absolute; top: 8px; left: 8px; font-size: 9px; font-weight: 800;
-      padding: 2px 7px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.5px;
-      pointer-events: none; z-index: 2;
-    }
-    .b-live { background: var(--red-gradient); color: #fff; box-shadow: none; }
-    .b-bdix { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; }
-    .b-geo { background: linear-gradient(135deg, #c2410c, #ea580c); color: #fff; }
-
-    /* Loading Spinner */
-    .g-msg {
-      grid-column: 1/-1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; min-height: 250px; gap: 16px;
-      color: var(--muted); font-size: 14px; font-weight: 600;
-    }
-    .spin {
-      width: 32px; height: 32px; border: 3px solid rgba(255, 255, 255, 0.05);
-      border-top-color: var(--red); border-radius: 50%;
-      animation: spin .8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Pagination */
-    #pages { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 28px 0; }
-    .pgb {
-      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); color: #cbd5e1;
-      font-size: 13px; font-weight: 700; padding: 10px 22px; border-radius: 99px; transition: all 0.25s ease;
-    }
-    .pgb:hover:not(:disabled) { 
-      background: rgba(229, 9, 20, 0.1); border-color: var(--red); color: var(--red);
-      box-shadow: none; transform: translateY(-1px);
-    }
-    .pgb:disabled { opacity: .2; cursor: default; }
-    .pgi { font-size: 13px; font-weight: 700; color: var(--muted); background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.03); padding: 10px 20px; border-radius: 99px; }
-
-    /* ── FOOTER & DISCLAIMER (Multi-Column Premium) ── */
-    #footer {
-      margin-top: 100px;
-      padding: 80px 40px 60px;
-      background: linear-gradient(to top, #060608 0%, #0c0b10 100%);
-      border-top: 1px solid rgba(255, 255, 255, 0.03);
-      color: #94a3b8;
-    }
-    .f-grid {
-      max-width: 1640px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1.5fr;
-      gap: 60px;
-    }
-    .f-col {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      text-align: left;
-    }
-    .f-brand-logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .f-brand-logo img {
-      height: 32px;
-      object-fit: contain;
-    }
-    .f-brand-desc {
-      font-size: 13px;
-      line-height: 1.6;
-      color: rgba(148, 163, 184, 0.65);
-    }
-    .f-col-title {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #fff;
-      margin-bottom: 5px;
-    }
-    .f-socials-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .soc-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 20px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      color: rgba(255, 255, 255, 0.7);
-      font-size: 13px;
-      font-weight: 600;
-      transition: all 0.25s ease;
-      width: fit-content;
-    }
-    .soc-btn svg { width: 14px; height: 14px; }
-    .soc-btn:hover {
-      transform: translateY(-2px);
-      color: #fff;
-    }
-    
-    .soc-tg:hover { background: rgba(0, 136, 204, 0.1); border-color: #0088cc; color: #0088cc; box-shadow: none; }
-    .soc-fb:hover { background: rgba(24, 119, 242, 0.1); border-color: #1877f2; color: #1877f2; box-shadow: none; }
-    .soc-ig:hover { background: rgba(225, 48, 108, 0.1); border-color: #e1306c; color: #e1306c; box-shadow: none; }
-    .soc-web:hover { background: rgba(229, 9, 20, 0.1); border-color: var(--red); color: var(--red); box-shadow: none; }
-    .soc-gh:hover { background: rgba(255, 255, 255, 0.05); border-color: #fff; color: #fff; box-shadow: none; }
-    
-    .f-dev { font-size: 13px; color: rgba(148, 163, 184, 0.6); }
-    .f-dev a { color: #fff; font-weight: 700; border-bottom: 2px solid var(--red); padding-bottom: 1px; }
-    .f-dev a:hover { color: var(--red); }
-    
-    .f-disclaimer {
-      font-size: 11.5px;
-      line-height: 1.7;
-      color: rgba(148, 163, 184, 0.4);
-      background: rgba(0, 0, 0, 0.2);
-      padding: 20px 24px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.02);
-      text-align: justify;
-    }
-    .f-disclaimer strong { color: rgba(255, 255, 255, 0.7); }
-    .f-copy { font-size: 12px; color: rgba(148, 163, 184, 0.35); margin-top: 10px; }
-
-    /* ── MOBILE POLISH ── */
-    @media(max-width: 768px) {
-      #nav {
-        top: 12px;
-        width: calc(100% - 24px);
-        padding: 0 16px;
-        height: 56px;
-      }
-      .logo-img { height: 24px; }
-      .live-dot { padding: 2px 6px; font-size: 8px; }
-      .nav-menu { display: none; }
-      .nav-stat { font-size: 10px; padding: 4px 8px; }
-      .nav-stat svg { width: 14px; height: 14px; }
-      #app { padding-top: 84px; }
-      .wrap { padding: 0 16px 16px; }
-      
-      .hero-banner { aspect-ratio: 16/9; margin-bottom: 20px; }
-      .hero-content { padding: 20px; gap: 8px; }
-      .hero-title { font-size: 26px; }
-      .hero-desc { display: none; }
-      .hero-btn { font-size: 12px; padding: 10px 20px; }
-
-      #p-info-bar { padding: 16px 20px; flex-direction: column; align-items: flex-start; gap: 12px; }
-      #pi-logo { width: 50px; height: 32px; }
-      #pi-title { font-size: 16px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-      #quality-wrap { width: 100%; }
-      #quality-wrap select { width: 100%; }
-      #btn-report { width: 100%; justify-content: center; }
-
-      #filters { padding: 14px; border-radius: 12px; margin-bottom: 20px; }
-      .srch-w { flex: 0 0 100%; min-width: 100%; }
-      .fsel { flex: 1; padding: 10px; font-size: 12px; }
-      #breset { padding: 10px 14px; }
-
-      .row-container { margin-bottom: 24px; }
-      .row-title { font-size: 16px; }
-      .row-scroller { gap: 10px; padding: 6px 2px; }
-
-      #grid { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
-      .c-img { padding: 12px; }
-      .c-img img { max-height: 44px; }
-      .c-name { font-size: 11px; }
-      .c-sub { font-size: 8.5px; }
-
-      #footer { padding: 60px 20px 40px; margin-top: 50px; }
-      .f-grid { grid-template-columns: 1fr; gap: 40px; }
-      .soc-btn { width: 100%; justify-content: center; }
-      .f-disclaimer { font-size: 10.5px; padding: 16px; }
-    }
-
-    #vbox.user-active .media-controls,
-    #vbox:hover .media-controls,
-    .media-default-skin:hover .media-controls,
-    .media-default-skin:focus-within .media-controls {
-      opacity: 1 !important; pointer-events: auto !important; scale: 1 !important; filter: none !important;
-    }
-
-    /* ── CINEMATIC EDITION WALL OVERRIDES ── */
-    :root {
-      --edition-red: #ef233c;
-      --edition-amber: #ffb703;
-      --edition-green: #21c78a;
-      --edition-ink: #08090d;
-      --edition-paper: #f4f1e8;
-      --edition-line: rgba(244, 241, 232, 0.12);
-      --edition-muted: #a9a9a2;
-    }
-
-    body {
-      background:
-        linear-gradient(180deg, rgba(239, 35, 60, 0.035), transparent 260px),
-        var(--edition-ink);
-    }
-
-    body::before,
-    body::after {
-      display: none;
-    }
-
-    #nav {
-      top: 0;
-      width: 100%;
-      max-width: none;
-      height: 72px;
-      padding: 0 clamp(20px, 3vw, 48px);
-      border: 0;
-      border-bottom: 1px solid var(--edition-line);
-      border-radius: 0;
-      background: rgba(8, 9, 13, 0.96);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-      backdrop-filter: none;
-    }
-
-    .nav-left { gap: clamp(28px, 4vw, 64px); }
-    .logo-img { height: 32px; }
-    .live-dot {
-      min-width: 58px;
-      justify-content: center;
-      border-radius: 2px;
-      border: 1px solid rgba(239, 35, 60, 0.5);
-      background: var(--edition-red);
-      color: #fff;
-      letter-spacing: 0.14em;
-    }
-    .live-dot::before { background: #fff; box-shadow: none; }
-
-    .nav-link {
-      border-radius: 2px;
-      padding: 11px 14px;
-      border: 1px solid transparent;
-    }
-    .nav-link.active {
-      background: transparent;
-      border-bottom-color: var(--edition-red);
-    }
-    .nav-sports {
-      color: var(--edition-amber);
-      background: transparent;
-      border: 1px solid rgba(255, 183, 3, 0.28);
-      border-radius: 2px;
-    }
-    .nav-sports.active { background: var(--edition-amber); color: #17120a; }
-    .hot-badge { border-radius: 2px; box-shadow: none; }
-    .nav-stat {
-      border: 0;
-      border-left: 1px solid var(--edition-line);
-      border-radius: 0;
-      background: transparent;
-      padding: 8px 0 8px 18px;
-    }
-
-    #app { padding-top: 72px; }
-    .wrap {
-      max-width: 1680px;
-      padding: 24px clamp(20px, 3vw, 48px) 48px;
-    }
-
-    .hero-banner {
-      min-height: 360px;
-      aspect-ratio: 21 / 7.5;
-      border-radius: 3px;
-      border: 1px solid var(--edition-line);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
-      margin-bottom: 24px;
-    }
-    .hero-bg-overlay {
-      background:
-        linear-gradient(90deg, rgba(8, 9, 13, 0.98) 0%, rgba(8, 9, 13, 0.82) 42%, rgba(8, 9, 13, 0.12) 78%),
-        linear-gradient(0deg, rgba(8, 9, 13, 0.94), transparent 55%);
-    }
-    .hero-content {
-      max-width: 660px;
-      padding: clamp(32px, 5vw, 64px);
-      gap: 14px;
-    }
-    .hero-badge-row { margin: 0; }
-    .hero-badge {
-      color: var(--edition-red);
-      letter-spacing: 0.12em;
-      border-bottom: 2px solid currentColor;
-      padding-bottom: 5px;
-    }
-    .hero-logo {
-      border-radius: 2px;
-      background: rgba(8, 9, 13, 0.82);
-    }
-    .hero-title {
-      max-width: 560px;
-      font-family: var(--font-title);
-      font-size: clamp(38px, 4.2vw, 68px);
-      line-height: 0.96;
-      letter-spacing: -0.045em;
-      text-shadow: none;
-    }
-    .hero-desc {
-      max-width: 520px;
-      color: #c4c4bd;
-      font-size: 14px;
-    }
-    .hero-btn {
-      border-radius: 2px;
-      min-height: 48px;
-      padding: 12px 22px;
-    }
-    .btn-play { background: var(--edition-red); color: #fff; }
-    .btn-play:hover {
-      background: #ff3150;
-      transform: none;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
-    }
-    .hero-live-status {
-      border: 0;
-      border-radius: 2px;
-      color: var(--edition-green);
-      background: rgba(33, 199, 138, 0.1);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-    }
-
-    #filters {
-      margin-bottom: 28px;
-      gap: 10px;
-      background: #0d0f14;
-      border: 1px solid var(--edition-line);
-      border-radius: 3px;
-      padding: 12px;
-      box-shadow: none;
-    }
-    .f-row { gap: 8px; }
-    .srch-w { min-width: 260px; }
-    #srch,
-    .fsel,
-    #breset {
-      height: 44px;
-      border-radius: 2px;
-      border: 1px solid var(--edition-line);
-      background-color: #11131a;
-    }
-    #srch { padding-left: 44px; }
-    #srch:focus,
-    .fsel:focus {
-      border-color: var(--edition-amber);
-      box-shadow: 0 0 0 2px rgba(255, 183, 3, 0.16);
-    }
-    #breset {
-      color: #fff;
-      background: var(--edition-red);
-      border-color: var(--edition-red);
-      padding: 10px 16px;
-    }
-    #breset:hover {
-      background: #ff3150;
-      transform: none;
-      box-shadow: none;
-    }
-    .f-row.scroll {
-      padding: 2px 0 0;
-      mask-image: none;
-    }
-    .pill {
-      height: 38px;
-      border-radius: 2px;
-      border: 1px solid var(--edition-line);
-      background: transparent;
-      color: #c3c3bc;
-      padding: 8px 14px;
-    }
-    .pill:hover { transform: none; background: #171922; }
-    .pill.on {
-      background: var(--edition-paper);
-      color: #111318;
-      border-color: var(--edition-paper);
-      box-shadow: none;
-    }
-
-    .row-container { margin-bottom: 34px; gap: 10px; }
-    .row-title {
-      font-family: var(--font-title);
-      font-size: clamp(18px, 1.5vw, 24px);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      padding: 0;
-    }
-    .row-scroller {
-      gap: 12px;
-      padding: 8px 2px 14px;
-      mask-image: none;
-    }
-    .row-scroller .card { width: 188px; }
-    #grid {
-      grid-template-columns: repeat(auto-fill, minmax(174px, 1fr));
-      gap: 14px;
-    }
-    .card {
-      aspect-ratio: 3 / 4;
-      min-height: 220px;
-      border-radius: 3px;
-      border: 1px solid var(--edition-line);
-      background: #11131a;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
-      transform: none;
-    }
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border: 1px solid transparent;
-      pointer-events: none;
-      z-index: 3;
-    }
-    .card:hover,
-    .card:focus {
-      background: #151820;
-      border-color: rgba(255, 183, 3, 0.5);
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
-    }
-    .card:focus,
-    .card:focus-visible {
-      outline: 3px solid var(--edition-amber);
-      outline-offset: 3px;
-    }
-    .card:active { transform: scale(0.985); }
-    .fav-btn {
-      border-radius: 2px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(8, 9, 13, 0.88);
-    }
-    .badge {
-      border-radius: 2px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      box-shadow: none;
-    }
-    .b-live { background: var(--edition-red); }
-    .b-bdix { background: #3767d8; }
-    .b-geo { background: var(--edition-amber); color: #17120a; }
-    .c-img {
-      position: relative;
-      min-height: 62%;
-      padding: 24px;
-      background:
-        linear-gradient(135deg, rgba(239, 35, 60, 0.09), transparent 48%),
-        #171922;
-    }
-    .c-img::after {
-      content: "";
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: 8px;
-      height: 1px;
-      background: rgba(244, 241, 232, 0.12);
-    }
-    .c-img img {
-      max-height: 72px;
-      filter: saturate(0.85);
-    }
-    .card:hover .c-img img,
-    .card:focus .c-img img { transform: scale(1.04); }
-    .c-info {
-      min-height: 38%;
-      padding: 13px 14px;
-      border-top: 0;
-      background: #11131a;
-    }
-    .c-name {
-      font-family: var(--font-title);
-      font-size: 13px;
-      line-height: 1.25;
-      letter-spacing: -0.015em;
-    }
-    .c-sub { color: #a9a9a2; }
-    #pages { gap: 8px; }
-    .pgb,
-    .pgi {
-      border-radius: 2px;
-      border: 1px solid var(--edition-line);
-      background: #11131a;
-    }
-
-    #player-layout {
-      border: 1px solid var(--edition-line);
-      border-radius: 3px;
-      background: #08090d;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
-    }
-    #p-info-bar {
-      background: #11131a;
-      border-radius: 0;
-    }
-    #queue-col { background: #0d0f14; }
-    .q-head { border-radius: 0; letter-spacing: 0.12em; }
-    #q-list { border-top: 1px solid var(--edition-line); }
-
-    #footer {
-      border-top: 1px solid var(--edition-line);
-      background: #050609;
-    }
-
-    @media (max-width: 768px) {
-      #nav {
-        top: 0;
-        height: 60px;
-        width: 100%;
-        padding: 0 12px;
-      }
-      .logo-img { height: 26px; }
-      .live-dot { min-width: 48px; }
-      .nav-menu { display: none; }
-      .nav-stat { border-left: 0; padding-left: 8px; }
-      #app { padding-top: 60px; }
-      .wrap { padding: 14px 12px 32px; }
-
-      .hero-banner {
-        min-height: 280px;
-        aspect-ratio: 4 / 3;
-        margin-bottom: 14px;
-      }
-      .hero-content {
-        justify-content: flex-end;
-        width: 100%;
-        max-width: none;
-        padding: 24px 18px;
-        background: linear-gradient(0deg, rgba(8,9,13,.96), transparent 92%);
-      }
-      .hero-title { max-width: 330px; font-size: clamp(28px, 9vw, 42px); }
-      .hero-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-      .hero-btn { min-height: 44px; }
-
-      #filters { margin-bottom: 22px; padding: 8px; }
-      .srch-w { flex-basis: 100%; min-width: 100%; }
-      .fsel { flex: 1 1 150px; }
-      .f-row.scroll { margin-left: -8px; margin-right: -8px; padding-left: 8px; padding-right: 8px; }
-
-      .row-container { margin-bottom: 24px; }
-      .row-title { font-size: 18px; }
-      .row-scroller { gap: 8px; }
-      .row-scroller .card { width: 132px; min-height: 176px; }
-      #grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .card { min-height: 168px; }
-      .c-img { min-height: 58%; padding: 14px 8px; }
-      .c-img img { max-height: 48px; }
-      .c-info { min-height: 42%; padding: 9px 8px; }
-      .c-name { font-size: 10.5px; }
-      .c-sub { font-size: 8.5px; }
-      .badge { top: 5px; left: 5px; font-size: 7px; }
-      .fav-btn { top: 5px; right: 5px; width: 26px; height: 26px; }
-
-      #footer { padding: 44px 16px 32px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-  </style>
-</head>
-<body>
-
-<!-- Navbar -->
-<nav id="nav">
-  <div class="nav-left">
-    <div class="logo" onclick="goHome(event)">
-      <img src="./logo.png" alt="BUG TV" class="logo-img" />
-      <div class="live-dot">LIVE</div>
-    </div>
-    <div class="nav-menu">
-      <a href="#" class="nav-link active" onclick="goHome(event)" id="nav-home">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-        Home
-      </a>
-      <a href="#" class="nav-link nav-sports" onclick="filterMenu(event, 'Sports')" id="nav-sports">
-        <span class="hot-badge">HOT</span>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
-        Sports
-      </a>
-      <a href="#" class="nav-link" onclick="filterMenu(event, 'News')" id="nav-news">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
-        News
-      </a>
-      <a href="#" class="nav-link" onclick="filterMenu(event, 'Kids')" id="nav-kids">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
-        Kids
-      </a>
-    </div>
-  </div>
-  <div class="nav-stat">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
-    <div><span id="stat-c">0</span> / <span id="stat-t">0</span> Channels</div>
-  </div>
-</nav>
-
-<div id="app">
-<div class="wrap">
-
-  <!-- ── PLAYER (YouTube style) ── -->
-  <div id="player-wrap">
-    <div id="player-layout">
-
-      <!-- Left: video + info -->
-      <div id="player-left">
-        <div id="vbox">
-          <video-player class="media-default-skin media-default-skin--video" id="vid-player" inactivity-delay="3500">
-            <video-skin>
-              <video id="vid" playsinline preload="auto"></video>
-            </video-skin>
-          </video-player>
-          <!-- Audio-Only Warning Banner -->
-          <div id="ao-warn" style="display:none;position:absolute;top:0;left:0;right:0;background:rgba(0,0,0,0.85);color:#fbbf24;font-size:12px;font-weight:700;padding:10px 16px;align-items:center;gap:10px;z-index:20;border-bottom:1px solid rgba(251,191,36,0.3);backdrop-filter:blur(8px);">
-            <span style="font-size:18px;">🔊</span>
-            <span>Audio Only — Video codec (H.265/HEVC) not supported by this browser. Try another source or open in VLC.</span>
-            <button onclick="document.getElementById('ao-warn').style.display='none'" style="margin-left:auto;background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.4);color:#fbbf24;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">✕ Dismiss</button>
-          </div>
-          <div id="p-err">
-            <div class="err-icon">📡</div>
-            <h3>Stream Unavailable</h3>
-            <p id="err-txt">This channel is offline or geo-restricted.</p>
-            <button id="btn-proxy">↻ Retry with Proxy</button>
-          </div>
-          <button id="p-close" title="Close Player">✕</button>
-        </div>
-
-        <!-- Info below video -->
-        <div id="p-info-bar">
-          <img id="pi-logo" src="./logo.png" alt="" />
-          <div id="pi-text">
-            <div id="pi-title">—</div>
-            <div id="pi-sub">
-              <span class="pi-tag" id="pi-country">—</span>
-              <span class="pi-tag" id="pi-cat">—</span>
-            </div>
-          </div>
-          <!-- Quality Selector -->
-          <div id="quality-wrap" style="display:none; align-items:center; gap:6px;">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="var(--muted)"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
-            <select id="sel-quality" class="fsel" style="background:var(--bg3); font-weight:600;">
-              <option value="-1">Auto Quality</option>
-            </select>
-          </div>
-          
-          <!-- Report Button -->
-          <button id="btn-report" class="fsel" style="background:rgba(255,42,95,0.1); color:#ff2a5f; border-color:rgba(255,42,95,0.2); font-weight:700; display:flex; align-items:center; gap:6px; cursor:pointer; margin-left:auto;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
-            Report Issue
+    <header class="masthead">
+      <div class="toprow">
+        <a class="brand" href="./" aria-label="BUG TV home">
+          <span class="brand-rec" aria-hidden="true"></span>
+          <span class="brand-name">BUG TV</span>
+          <span class="brand-tag" aria-hidden="true">Live guide</span>
+        </a>
+        <div class="search" role="search">
+          <svg class="icon search-icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-search" /></svg>
+          <input
+            id="search"
+            type="search"
+            name="q"
+            placeholder="Search channels…"
+            aria-label="Search channels"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          />
+          <button id="search-clear" class="icon-btn search-clear" type="button" aria-label="Clear search" hidden>
+            <svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-close" /></svg>
           </button>
         </div>
       </div>
 
-      <!-- Right: related queue -->
-      <div id="queue-col">
-        <div class="q-head">
-          <span>RELATED</span>
-          <span id="q-cnt" style="color:var(--red)">0</span>
+      <div class="filters">
+        <div class="scopes" role="group" aria-label="Channel scope">
+          <button class="chip chip-scope" type="button" data-scope="all" aria-pressed="true">All</button>
+          <button class="chip chip-scope" type="button" data-scope="live" aria-pressed="false"><span class="live-dot" aria-hidden="true"></span>Live now<span class="chip-count" id="count-live"></span></button>
+          <button class="chip chip-scope" type="button" data-scope="fav" aria-pressed="false">Favorites<span class="chip-count" id="count-fav"></span></button>
+          <button class="chip chip-scope" type="button" data-scope="recent" aria-pressed="false">Recent<span class="chip-count" id="count-recent"></span></button>
         </div>
-        <div id="q-list"></div>
+        <div class="cats" id="cats" role="group" aria-label="Categories"></div>
       </div>
-    </div>
-  </div>
+    </header>
 
-  <!-- Hero Spotlight Banner -->
-  <div id="hero-banner" class="hero-banner">
-    <div class="hero-bg-overlay"></div>
-    <video id="hero-video" class="hero-video" autoplay muted playsinline loop style="display:none;"></video>
-    <div class="hero-content">
-      <div class="hero-badge-row">
-        <img id="hero-logo" class="hero-logo" src="./logo.png" alt="Logo" style="display:none;" />
-        <span class="hero-badge">⭐ Featured Spotlight</span>
+    <main id="browse" class="shell">
+      <h1 class="sr-only">BUG TV — live channels</h1>
+      <div class="tuner">
+        <p id="tuner-text" class="tuner-text" role="status" aria-live="polite">Loading channels…</p>
+        <div class="tuner-tools">
+          <button id="hidden-note" class="link-btn" type="button" hidden></button>
+          <button id="show-all" class="toggle" type="button" role="switch" aria-checked="false">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            <span>Show all sources</span>
+          </button>
+        </div>
       </div>
-      <h1 class="hero-title" id="hero-title">Loading Featured Live Stream...</h1>
-      <p class="hero-desc" id="hero-desc">Enjoy premium live TV channels, top sports leagues, and entertainment streaming 24/7 with zero lag.</p>
-      <div class="hero-actions">
-        <button class="hero-btn btn-play" id="hero-play-btn">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:inline; vertical-align:middle; margin-right:4px;"><path d="M8 5v14l11-7z"/></svg> Watch Now
-        </button>
-        <span class="hero-live-status">LIVE</span>
+
+      <div id="loading" class="skeleton" aria-hidden="true"></div>
+
+      <div id="grid" class="grid" role="region" aria-label="Channels"></div>
+
+      <div id="empty" class="empty" hidden>
+        <h2 id="empty-title">No channels found</h2>
+        <p id="empty-text"></p>
+        <button id="empty-action" class="btn" type="button" hidden></button>
       </div>
-    </div>
-  </div>
 
-  <!-- Filters -->
-  <div id="filters">
-    <div class="f-row">
-      <div class="srch-w">
-        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <input type="search" id="srch" placeholder="Search channel..." autocomplete="off" />
+      <div id="load-error" class="empty" hidden>
+        <h2>Could not load the channel list</h2>
+        <p id="load-error-text">Check your connection and try again.</p>
+        <button id="load-retry" class="btn btn-red" type="button">Try again</button>
       </div>
-      <select class="fsel" id="sel-db" disabled aria-label="Playlist status">
-        <option value="active" selected>Verified Working Only</option>
-      </select>
-      <select class="fsel" id="sel-cat"><option value="all">All Categories</option></select>
-      <button id="breset">✕ Reset</button>
-    </div>
-    <div class="f-row scroll" id="cpills"></div>
-    <div class="f-row scroll" id="qpills"></div>
-  </div>
+    </main>
 
-  <!-- Home Category Rows (Netflix style) -->
-  <div id="home-rows" class="home-rows"></div>
+    <footer class="footer">
+      <p>BUG TV does not host or control any stream. Links come from public sources and the repository playlists.</p>
+      <p class="footer-meta"><span id="footer-checked"></span> <span aria-hidden="true">·</span> <a href="https://github.com/Zaman-Topu/Ip-tv-Collection" rel="noopener noreferrer" target="_blank">Source on GitHub</a></p>
+    </footer>
 
-  <!-- Grid (Search Results Only) -->
-  <div id="grid"><div class="g-msg"><div class="spin"></div><span>Loading channels...</span></div></div>
-  <div id="pages"></div>
+    <dialog id="player" class="player" aria-labelledby="p-title">
+      <div class="player-inner">
+        <header class="player-top">
+          <button id="p-back" class="icon-btn" type="button" aria-label="Back to channels">
+            <svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-back" /></svg>
+          </button>
+          <div class="player-titles">
+            <h2 id="p-title">Channel</h2>
+            <p id="p-sub" class="player-sub">—</p>
+          </div>
+          <button id="p-fav" class="icon-btn player-fav" type="button" aria-label="Add to favorites" aria-pressed="false">
+            <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-star" /></svg>
+          </button>
+        </header>
 
-</div>
-</div>
+        <div id="stage" class="stage" data-stage="idle" tabindex="-1" aria-label="Video">
+          <video id="video" playsinline preload="none" disablepictureinpicture="false"></video>
+          <div id="stage-status" class="stage-overlay stage-loading" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p id="stage-text">Tuning in…</p>
+          </div>
+          <div id="stage-error" class="stage-overlay stage-errorbox" hidden>
+            <p id="stage-error-text"></p>
+            <div class="stage-actions">
+              <button id="stage-retry" class="btn btn-red" type="button">Try again</button>
+              <button id="stage-next" class="btn" type="button">Next channel</button>
+            </div>
+          </div>
+          <button id="stage-bigplay" class="bigplay" type="button" aria-label="Play" hidden></button>
+        </div>
 
-<!-- Footer -->
-<footer id="footer">
-  <div class="f-grid">
-    <!-- Col 1: Brand -->
-    <div class="f-col">
-      <div class="f-brand-logo">
-        <img src="./logo.png" alt="BUG TV Logo" />
-        <span style="font-size:15px; font-weight:900; color:#fff; letter-spacing:1px; font-family:var(--font-title);">BUG TV</span>
+        <div class="controls" role="group" aria-label="Player controls">
+          <button id="p-prev" class="icon-btn" type="button" aria-label="Previous channel">
+            <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-prev" /></svg>
+          </button>
+          <button id="p-play" class="icon-btn icon-btn-play" type="button" aria-label="Play">
+            <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-play" /></svg>
+          </button>
+          <button id="p-next" class="icon-btn" type="button" aria-label="Next channel">
+            <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-next" /></svg>
+          </button>
+          <div class="vol">
+            <button id="p-mute" class="icon-btn" type="button" aria-label="Mute" aria-pressed="false">
+              <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-volume" /></svg>
+            </button>
+            <input id="p-volume" class="vol-range" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+          </div>
+          <span class="controls-spacer"></span>
+          <label id="quality-wrap" class="quality" hidden>
+            <span class="sr-only">Quality</span>
+            <select id="p-quality" aria-label="Quality"></select>
+          </label>
+          <button id="p-pip" class="icon-btn" type="button" aria-label="Picture in picture" aria-pressed="false">
+            <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-pip" /></svg>
+          </button>
+          <button id="p-full" class="icon-btn" type="button" aria-label="Fullscreen" aria-pressed="false">
+            <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-full" /></svg>
+          </button>
+        </div>
+
+        <footer class="player-foot">
+          <p id="p-source" class="player-source"></p>
+          <p id="p-note" class="player-note"></p>
+        </footer>
+
+        <div class="p-extra">
+          <section id="p-sources-panel" class="p-panel" aria-labelledby="p-sources-title" hidden>
+            <div class="p-panel-head">
+              <h3 id="p-sources-title" class="p-panel-title">Sources</h3>
+              <span id="p-sources-count" class="p-panel-hint"></span>
+            </div>
+            <div id="p-sources" class="source-list"></div>
+          </section>
+
+          <section id="p-more-panel" class="p-panel" aria-labelledby="p-more-title" hidden>
+            <div class="p-panel-head">
+              <h3 id="p-more-title" class="p-panel-title">More channels</h3>
+              <span id="p-more-hint" class="p-panel-hint">Tap to switch</span>
+            </div>
+            <div id="p-more" class="more-list"></div>
+          </section>
+        </div>
       </div>
-      <p class="f-brand-desc">BUG TV is an open-source IPTV catalog and web player that merges, checks, and indexes live streams with BDIX ISP optimizations.</p>
-      <div class="f-copy">&copy; 2026 BUG MOHOL. All rights reserved. <br>
-        <span style="font-weight:400; font-size:10px; opacity:0.5; display:block; margin-top:4px;">Open Source IPTV Web Player</span>
-      </div>
-    </div>
+    </dialog>
 
-    <!-- Col 2: Connections -->
-    <div class="f-col">
-      <h3 class="f-col-title">Connect With Us</h3>
-      <div class="f-socials-list">
-        <a href="https://t.me/AnonymousOrigin" target="_blank" class="soc-btn soc-tg">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-          Telegram Channel
-        </a>
-        <a href="https://www.facebook.com/bugmohol" target="_blank" class="soc-btn soc-fb">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
-          Facebook Page
-        </a>
-        <a href="https://instagram.com/bugmohol" target="_blank" class="soc-btn soc-ig">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-          Instagram Profile
-        </a>
-        <a href="https://bugmohol.com" target="_blank" class="soc-btn soc-web">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-          Official Website
-        </a>
-        <a href="https://github.com/Zaman-Topu/Ip-tv-Collection" target="_blank" class="soc-btn soc-gh">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-          GitHub Repository
-        </a>
-      </div>
-    </div>
-
-    <!-- Col 3: Disclaimer & Credits -->
-    <div class="f-col">
-      <h3 class="f-col-title">Legal & Credits</h3>
-      <div class="f-dev" style="margin-bottom: 5px;">
-        Created by <a href="https://www.facebook.com/zamantopu.official/" target="_blank">Zaman Topu</a>
-      </div>
-      <div class="f-disclaimer">
-        <strong>Disclaimer:</strong> BUG TV does not host, stream, or control any of the channels provided. All streams are publicly available links collected from the internet. We do not endorse or take responsibility for the content. If you own the rights to any content and wish for it to be removed, please contact the original hosting provider.
-      </div>
-    </div>
-  </div>
-</footer>
-
-<script type="module" src="/main.js"></script>
-</body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
