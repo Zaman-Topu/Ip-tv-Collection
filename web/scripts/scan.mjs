@@ -74,7 +74,7 @@ function parseArgs(argv) {
 
 function abs(path) {
   if (!path) return '';
-  return isAbsolute(path) ? path : resolve(repoRoot, path);
+  return isAbsolute(path) ? path : resolve(process.cwd(), path);
 }
 
 function readText(path) {
