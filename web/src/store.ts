@@ -58,6 +58,7 @@ export interface UiState {
   q: string;
   scope: Scope;
   cat: string;
+  unverified: boolean;
   showAll: boolean;
   watch: string | null;
 }
@@ -70,6 +71,7 @@ export function readUrl(): UiState {
     q: params.get('q') ?? '',
     scope,
     cat: params.get('cat') ?? 'all',
+    unverified: params.get('unverified') === '1',
     showAll: params.get('all') === '1',
     watch: params.get('watch') || null,
   };
@@ -80,6 +82,7 @@ export function writeUrl(state: UiState, mode: 'replace' | 'push' = 'replace'): 
   if (state.q.trim()) params.set('q', state.q.trim());
   if (state.scope !== 'all') params.set('scope', state.scope);
   if (state.cat !== 'all') params.set('cat', state.cat);
+  if (state.unverified) params.set('unverified', '1');
   if (state.showAll) params.set('all', '1');
   if (state.watch) params.set('watch', state.watch);
   const query = params.toString();

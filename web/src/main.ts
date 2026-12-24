@@ -33,6 +33,7 @@ const searchClear = must<HTMLButtonElement>('search-clear');
 const catsEl = must('cats');
 const tunerText = must('tuner-text');
 const hiddenNote = must<HTMLButtonElement>('hidden-note');
+const unverifiedBtn = must<HTMLButtonElement>('show-unverified');
 const showAllBtn = must<HTMLButtonElement>('show-all');
 const skeleton = must('loading');
 const gridEl = must('grid');
@@ -223,7 +224,12 @@ function apply(): void {
     );
   }
 
-  const shown = state.showAll ? base : base.filter((channel) => channel.best === 'live' || channel.best === 'unverified');
+  // Default view: only channels proven live. Unverified channels appear when the
+  // toggle is on (or always inside Favorites / Recent, where the user picked them).
+  const allowUnverified = state.unverified || state.showAll || state.scope === 'fav' || state.scope === 'recent';
+  const shown = state.showAll
+    ? base
+    : base.filter((channel) => channel.best === 'live' || (allowUnverified && channel.best === 'unverified'));
   hiddenCount = base.length - shown.length;
   currentList = shown;
 
@@ -238,6 +244,7 @@ function renderTuner(shown: number): void {
   const parts: string[] = [`${numberFormat.format(shown)} channel${shown === 1 ? '' : 's'}`];
   if (checkedAt) parts.push(`Checked ${formatChecked(checkedAt).relative}`);
   if (state.showAll) parts.push('all sources');
+  else if (state.unverified) parts.push('live + unverified');
   tunerText.textContent = parts.join(' · ');
   const showHidden = hiddenCount > 0 && !state.showAll;
   hiddenNote.hidden = !showHidden;
@@ -279,6 +286,24 @@ function renderEmpty(shown: number, baseCount: number): void {
       emptyText.textContent = 'Pick another category or clear the filters.';
       setEmptyAction('Clear filters', () => clearFilters());
     }
+    return;
+  }
+
+  const hiddenUnverified = baseCount > 0 && !state.showAll && !state.unverified && hiddenCount > 0
+    ? channels.filter((channel) => {
+        if (state.cat !== 'all' && channel.group !== state.cat) return false;
+        if (state.q.trim() && !channel.search.includes(fold(state.q.trim()))) return false;
+        if (state.scope === 'live') return false;
+        return channel.best === 'unverified';
+      }).length
+    : 0;
+  if (hiddenUnverified > 0) {
+    emptyTitle.textContent = 'No live channels right now';
+    emptyText.textContent = `${numberFormat.format(hiddenUnverified)} unverified channel${hiddenUnverified === 1 ? '' : 's'} may still play. The checker runs from another network, so a block there is not proof.`;
+    setEmptyAction('Show unverified channels', () => {
+      state.unverified = true;
+      apply();
+    });
     return;
   }
 
@@ -328,6 +353,7 @@ function syncControls(): void {
   for (const button of catsEl.querySelectorAll<HTMLButtonElement>('[data-cat]')) {
     button.setAttribute('aria-pressed', button.dataset.cat === state.cat ? 'true' : 'false');
   }
+  unverifiedBtn.setAttribute('aria-checked', state.unverified ? 'true' : 'false');
   showAllBtn.setAttribute('aria-checked', state.showAll ? 'true' : 'false');
   if (searchInput.value !== state.q) searchInput.value = state.q;
   searchClear.hidden = searchInput.value === '';
@@ -486,6 +512,12 @@ catsEl.addEventListener('click', (event) => {
   resetScroll();
 });
 
+unverifiedBtn.addEventListener('click', () => {
+  state.unverified = !state.unverified;
+  apply();
+  resetScroll();
+});
+
 showAllBtn.addEventListener('click', () => {
   state.showAll = !state.showAll;
   apply();
@@ -506,6 +538,7 @@ window.addEventListener('popstate', () => {
   state.q = next.q;
   state.scope = next.scope;
   state.cat = next.cat !== 'all' && !categoryOptions.has(next.cat) ? 'all' : next.cat;
+  state.unverified = next.unverified;
   state.showAll = next.showAll;
   pushedForWatch = false;
   syncControls();

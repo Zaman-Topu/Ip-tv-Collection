@@ -86,6 +86,7 @@ export class Player {
   private readonly subEl: HTMLElement;
   private readonly favBtn: HTMLButtonElement;
   private readonly stage: HTMLElement;
+  private readonly stageLive: HTMLElement;
   private readonly stageStatus: HTMLElement;
   private readonly stageText: HTMLElement;
   private readonly stageError: HTMLElement;
@@ -134,6 +135,7 @@ export class Player {
     this.subEl = must('p-sub');
     this.favBtn = must<HTMLButtonElement>('p-fav');
     this.stage = must('stage');
+    this.stageLive = must('stage-live');
     this.stageStatus = must('stage-status');
     this.stageText = must('stage-text');
     this.stageError = must('stage-error');
@@ -185,7 +187,8 @@ export class Player {
     this.sourceAttempt = 0;
     this.cb.onChannelChange(channel.id);
     this.titleEl.textContent = channel.name;
-    this.subEl.textContent = `${channel.group}${channel.countryName ? ` · ${channel.countryName}` : ''}`;
+    this.subEl.dataset.state = channel.best;
+    this.subEl.textContent = `${channel.group}${channel.countryName ? ` · ${channel.countryName}` : ''} · ${STATE_LABEL[channel.best]}`;
     document.title = `${channel.name} — BUG TV`;
     this.syncFavorite();
     this.syncNav();
@@ -612,6 +615,7 @@ export class Player {
       this.stageError.hidden = true;
     }
     if (stage !== 'paused') this.bigPlay.hidden = true;
+    this.stageLive.hidden = stage !== 'playing';
     this.stage.dataset.stage = stage;
     this.syncPlayButton();
   }
@@ -626,6 +630,7 @@ export class Player {
     this.bigPlay.hidden = true;
     this.stageRetry.hidden = kind === 'unsupported';
     this.stageNext.hidden = !this.cb.hasNext();
+    this.stageLive.hidden = true;
     this.stage.dataset.stage = 'error';
     this.syncPlayButton();
     (kind === 'unsupported' && this.cb.hasNext() ? this.stageNext : this.stageRetry).focus({ preventScroll: true });

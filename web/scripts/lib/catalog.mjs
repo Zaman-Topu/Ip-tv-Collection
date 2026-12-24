@@ -96,10 +96,11 @@ export function buildChannels(lists) {
   return channels;
 }
 
-// Scan priority for a source: 0 = previously live, 1 = ACTIVE/GEO/custom list, 2 = everything else.
+// Scan priority for a source: 0 = previously live or a new custom/ACTIVE/GEO link
+// that has never been checked, 1 = other ACTIVE/GEO/custom links, 2 = everything else.
 export function scanPriority(url, prevEntry, activeUrlSet) {
   if (prevEntry && prevEntry[1] === 'live') return 0;
-  if (activeUrlSet.has(url)) return 1;
+  if (activeUrlSet.has(url)) return prevEntry ? 1 : 0;
   return 2;
 }
 

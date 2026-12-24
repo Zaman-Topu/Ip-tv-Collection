@@ -1,8 +1,8 @@
 name: Check, Build & Deploy Web
 
 # One workflow: live scan -> typecheck -> lint -> test -> build -> GitHub Pages.
-# Hourly: incremental scan (sources checked longest ago go first).
-# Weekly (Sunday 00:30 UTC): full scan of every source. Push / manual full: full scan.
+# Hourly and on every push: incremental scan (sources checked longest ago go first).
+# Weekly (Sunday 00:30 UTC) and manual "Full scan" runs: full scan of every source.
 # The repository is public; change the hourly cron to '0 */3 * * *' if it becomes private.
 on:
   push:
@@ -33,8 +33,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 85
     env:
-      # Full scan on the weekly schedule, a manual "full" run, and every push.
-      FULL_SCAN: ${{ github.event_name == 'push' || github.event.schedule == '30 0 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.full) }}
+      # Full scan only on the weekly schedule and a manual "Full scan" run.
+      # Pushes and the hourly schedule run the incremental scan.
+      FULL_SCAN: ${{ github.event.schedule == '30 0 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.full) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

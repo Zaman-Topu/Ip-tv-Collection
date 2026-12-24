@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { parseM3U, parseExtinf, channelKey, cleanName, countryFrom } from '../scripts/lib/m3u.mjs';
 import { canonicalGroup, CATEGORY_ORDER } from '../scripts/lib/categories.mjs';
-import { buildChannels, buildStatusFile, previousSourceMap, sortSources, sourceTuple } from '../scripts/lib/catalog.mjs';
+import { buildChannels, buildStatusFile, previousSourceMap, scanPriority, sortSources, sourceTuple } from '../scripts/lib/catalog.mjs';
 import { checkSource, corsAllows, firstSegment, pickVariant, runPool, staticNote } from '../scripts/lib/check.mjs';
 
 // ---------- parser / normalisation ----------
@@ -248,6 +248,14 @@ test('pure helpers: CORS, variant pick, first segment', () => {
   const media = '#EXTM3U\n#EXT-X-MAP:URI="init.mp4"\n#EXTINF:6,\nseg.ts\n';
   assert.equal(firstSegment(media, 'https://a.test/x/m.m3u8'), 'https://a.test/x/seg.ts');
   assert.equal(firstSegment('#EXTM3U\n#EXT-X-ENDLIST\n', 'https://a.test/'), null);
+});
+
+test('scanPriority checks new custom links early and rotates old states', () => {
+  const active = new Set(['https://a.test/new.m3u8', 'https://a.test/was-unverified.m3u8']);
+  assert.equal(scanPriority('https://a.test/live.m3u8', ['u', 'live', 0, 10, ''], active), 0);
+  assert.equal(scanPriority('https://a.test/new.m3u8', null, active), 0);
+  assert.equal(scanPriority('https://a.test/was-unverified.m3u8', ['u', 'unverified', 0, 10, ''], active), 1);
+  assert.equal(scanPriority('https://a.test/other.m3u8', null, active), 2);
 });
 
 test('unchecked browser-blocked links are incompatible, not unverified', () => {

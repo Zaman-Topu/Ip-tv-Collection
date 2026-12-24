@@ -75,6 +75,10 @@
         <p id="tuner-text" class="tuner-text" role="status" aria-live="polite">Loading channels…</p>
         <div class="tuner-tools">
           <button id="hidden-note" class="link-btn" type="button" hidden></button>
+          <button id="show-unverified" class="toggle" type="button" role="switch" aria-checked="false">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+            <span>Show unverified</span>
+          </button>
           <button id="show-all" class="toggle" type="button" role="switch" aria-checked="false">
             <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
             <span>Show all sources</span>
@@ -121,6 +125,7 @@
 
         <div id="stage" class="stage" data-stage="idle" tabindex="-1" aria-label="Video">
           <video id="video" playsinline preload="none" disablepictureinpicture="false"></video>
+          <span id="stage-live" class="stage-live" hidden><span class="stage-live-dot" aria-hidden="true"></span>Live</span>
           <div id="stage-status" class="stage-overlay stage-loading" hidden>
             <span class="spinner" aria-hidden="true"></span>
             <p id="stage-text">Tuning in…</p>

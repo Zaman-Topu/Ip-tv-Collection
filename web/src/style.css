@@ -420,8 +420,9 @@ button:disabled {
 
 .tuner-tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 8px 14px;
   margin-left: auto;
 }
 
@@ -777,12 +778,13 @@ dialog.player {
   margin: 0;
   padding: 0;
   border: 0;
-  background: var(--bg);
+  background: #070709;
   color: var(--text);
   overflow: hidden;
 }
 dialog.player::backdrop {
-  background: rgba(4, 4, 6, 0.86);
+  background: rgba(4, 4, 6, 0.9);
+  backdrop-filter: blur(6px);
 }
 
 .player-inner {
@@ -792,16 +794,23 @@ dialog.player::backdrop {
   max-height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--bg);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(229, 72, 77, 0.08), transparent 60%),
+    #070709;
 }
 
 .player-top {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
-  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  padding: 10px 12px;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
   border-bottom: 1px solid var(--line);
+  background: rgba(10, 10, 12, 0.88);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 .player-titles {
   flex: 1 1 auto;
@@ -809,7 +818,7 @@ dialog.player::backdrop {
 }
 .player-titles h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 750;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -818,7 +827,10 @@ dialog.player::backdrop {
   text-overflow: ellipsis;
 }
 .player-sub {
-  margin: 1px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
   font-family: var(--mono);
   font-size: 10.5px;
   font-weight: 500;
@@ -828,6 +840,21 @@ dialog.player::backdrop {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.player-sub::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+.player-sub[data-state="live"]::before {
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18);
+}
+.player-sub[data-state="unverified"]::before {
+  background: var(--amber);
 }
 .player-fav[aria-pressed="true"] {
   color: var(--amber);
@@ -839,7 +866,8 @@ dialog.player::backdrop {
   width: 100%;
   aspect-ratio: 16 / 9;
   max-height: 62vh;
-  background: #000;
+  background:
+    radial-gradient(80% 80% at 50% 40%, #1a1a22 0%, #050507 75%);
   overflow: hidden;
 }
 .stage:focus {
@@ -853,8 +881,48 @@ dialog.player::backdrop {
   display: block;
   width: 100%;
   height: 100%;
-  background: #000;
+  background: transparent;
   object-fit: contain;
+}
+
+.stage-live {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: rgba(10, 10, 12, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.stage-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red-bright);
+  animation: live-pulse 1.8s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(255, 107, 112, 0.55);
+  }
+  50% {
+    opacity: 0.7;
+    box-shadow: 0 0 0 4px rgba(255, 107, 112, 0);
+  }
 }
 
 .stage-overlay {
@@ -864,16 +932,26 @@ dialog.player::backdrop {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 18px;
+  gap: 14px;
+  padding: 20px;
   text-align: center;
-  background: rgba(4, 4, 6, 0.72);
+  background: rgba(4, 4, 6, 0.68);
+  backdrop-filter: blur(3px);
   color: var(--text);
   font-size: 14px;
 }
 .stage-errorbox {
-  background: rgba(4, 4, 6, 0.88);
+  background: rgba(4, 4, 6, 0.9);
   overflow-y: auto;
+}
+.stage-errorbox p {
+  max-width: 42ch;
+  padding: 14px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: rgba(21, 21, 26, 0.92);
+  line-height: 1.5;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
 }
 .stage-overlay p {
   margin: 0;
@@ -888,10 +966,10 @@ dialog.player::backdrop {
 }
 
 .spinner {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 3px solid rgba(244, 241, 234, 0.22);
+  border: 3px solid rgba(244, 241, 234, 0.2);
   border-top-color: var(--red-bright);
   animation: spin 0.9s linear infinite;
 }
@@ -909,44 +987,52 @@ dialog.player::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: rgba(244, 241, 234, 0.94);
   color: #0a0a0c;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.bigplay:hover {
+  transform: translate(-50%, -50%) scale(1.05);
+  background: #fff;
 }
 
 .controls {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 6px 8px;
-  background: var(--bg-elev);
+  gap: 3px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, #121216, #0d0d11);
   border-bottom: 1px solid var(--line);
 }
 .icon-btn-play {
-  width: 44px;
-  height: 44px;
-  margin: 0 2px;
+  width: 46px;
+  height: 46px;
+  margin: 0 4px;
   border-radius: 50%;
-  background: var(--red);
+  background: linear-gradient(180deg, #e5484d, #c2272f);
   color: #fff;
+  box-shadow: 0 4px 14px rgba(229, 72, 77, 0.32);
 }
 .icon-btn-play:hover:not(:disabled) {
-  background: var(--red-btn);
+  background: linear-gradient(180deg, #ff5b61, #d02f37);
   color: #fff;
 }
 
 .vol {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
+  margin-left: 4px;
 }
 .vol-range {
   display: none;
-  width: 84px;
+  width: 88px;
   height: 28px;
   margin: 0;
   accent-color: var(--red-bright);
@@ -962,7 +1048,7 @@ dialog.player::backdrop {
   max-width: 96px;
   padding: 0 8px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   background-color: var(--surface);
   color: var(--text);
   font-family: var(--mono);
@@ -1033,6 +1119,8 @@ dialog.player::backdrop {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .source-row {
   display: flex;
@@ -1053,8 +1141,8 @@ dialog.player::backdrop {
   border-color: var(--line-strong);
 }
 .source-row[aria-current="true"] {
-  border-color: rgba(229, 72, 77, 0.6);
-  background: var(--red-tint);
+  border-color: rgba(229, 72, 77, 0.65);
+  background: linear-gradient(90deg, rgba(229, 72, 77, 0.16), rgba(229, 72, 77, 0.06));
 }
 .source-num {
   flex: none;
@@ -1233,27 +1321,28 @@ dialog.player::backdrop {
 @media (min-width: 900px) {
   dialog.player {
     inset: 0;
-    width: min(1040px, 94vw);
+    width: min(1060px, 94vw);
     height: fit-content;
     max-height: 92dvh;
     margin: auto;
     border: 1px solid var(--line-strong);
-    border-radius: 14px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    border-radius: 16px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
   }
   .player-inner {
     height: auto;
     max-height: 92dvh;
+    border-radius: 16px;
   }
   .cats {
     flex-wrap: wrap;
     overflow: visible;
   }
   .player-top {
-    padding-top: 8px;
+    padding-top: 10px;
   }
   .stage {
-    max-height: 62dvh;
+    max-height: 52dvh;
   }
   .player-foot {
     padding-bottom: 14px;
@@ -1270,9 +1359,6 @@ dialog.player::backdrop {
   }
   .source-list {
     max-height: 132px;
-  }
-  .stage {
-    max-height: 51dvh;
   }
   .skeleton {
     grid-template-columns: repeat(6, minmax(0, 1fr));
