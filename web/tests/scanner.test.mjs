@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { parseM3U, parseExtinf, channelKey, cleanName, countryFrom } from '../scripts/lib/m3u.mjs';
 import { canonicalGroup, CATEGORY_ORDER } from '../scripts/lib/categories.mjs';
 import { buildChannels, buildStatusFile, previousSourceMap, sortSources, sourceTuple } from '../scripts/lib/catalog.mjs';
-import { checkSource, corsAllows, firstSegment, pickVariant, runPool } from '../scripts/lib/check.mjs';
+import { checkSource, corsAllows, firstSegment, pickVariant, runPool, staticNote } from '../scripts/lib/check.mjs';
 
 // ---------- parser / normalisation ----------
 
@@ -248,6 +248,20 @@ test('pure helpers: CORS, variant pick, first segment', () => {
   const media = '#EXTM3U\n#EXT-X-MAP:URI="init.mp4"\n#EXTINF:6,\nseg.ts\n';
   assert.equal(firstSegment(media, 'https://a.test/x/m.m3u8'), 'https://a.test/x/seg.ts');
   assert.equal(firstSegment('#EXTM3U\n#EXT-X-ENDLIST\n', 'https://a.test/'), null);
+});
+
+test('unchecked browser-blocked links are incompatible, not unverified', () => {
+  assert.equal(staticNote('http://a.test/live.m3u8'), 'http');
+  assert.equal(staticNote('HTTP://a.test/live.m3u8'), 'http');
+  assert.equal(staticNote('rtmp://a.test/live'), 'scheme');
+  assert.equal(staticNote('https://a.test/live.mpd'), 'dash');
+  assert.equal(staticNote('https://a.test/movie.mkv'), 'format');
+  assert.equal(staticNote('https://a.test/live.m3u8'), '');
+  assert.equal(staticNote('https://a.test/video.mp4'), '');
+  assert.equal(staticNote('not a url'), '');
+  // An unchecked http link seeded from an old status never stays "unverified".
+  const tuple = sourceTuple('http://a.test/old.m3u8', { state: 'unverified', failures: 0, checkedAt: 0, note: 'unchecked' });
+  assert.deepEqual(tuple, ['http://a.test/old.m3u8', 'incompatible', 0, 0, 'http']);
 });
 
 test('live HLS with CORS (master -> variant -> segment) is live', async () => {

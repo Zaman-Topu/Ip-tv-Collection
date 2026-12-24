@@ -1,15 +1,22 @@
 name: Check, Build & Deploy Web
 
 # One workflow: live scan -> typecheck -> lint -> test -> build -> GitHub Pages.
-# Runs on push to main, on manual start, and hourly (this repository is public;
-# change the cron to '0 */3 * * *' if the repository becomes private).
+# Hourly: incremental scan (sources checked longest ago go first).
+# Weekly (Sunday 00:30 UTC): full scan of every source. Push / manual full: full scan.
+# The repository is public; change the hourly cron to '0 */3 * * *' if it becomes private.
 on:
   push:
     branches:
       - main
   schedule:
     - cron: '0 * * * *'
+    - cron: '30 0 * * 0'
   workflow_dispatch:
+    inputs:
+      full:
+        description: 'Full scan: check every source'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,7 +31,10 @@ jobs:
   build:
     name: Check, scan and build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 75
+    env:
+      # Full scan on the weekly schedule, a manual "full" run, and every push.
+      FULL_SCAN: ${{ github.event_name == 'push' || github.event.schedule == '30 0 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.full) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,11 +71,19 @@ jobs:
 
       - name: Live scan (manifest -> variant -> segment, CORS, HTTPS)
         working-directory: web
-        timeout-minutes: 9
+        timeout-minutes: 60
         run: |
           PREV=""
           if [ -f .cache/status.prev.json ]; then PREV="--prev .cache/status.prev.json"; fi
-          node scripts/scan.mjs $PREV --out public/status.json --concurrency 160 --timeout 6000 --sub-timeout 5000 --budget 420
+          # Low concurrency + longer timeouts give accurate results; very high
+          # concurrency makes the checker itself time out on working streams.
+          if [ "$FULL_SCAN" = "true" ]; then
+            echo "Mode: FULL scan (every source)"
+            node scripts/scan.mjs $PREV --out public/status.json --concurrency 120 --timeout 9000 --sub-timeout 8000 --budget 3000
+          else
+            echo "Mode: incremental scan (oldest checked first)"
+            node scripts/scan.mjs $PREV --out public/status.json --concurrency 100 --timeout 8000 --sub-timeout 7000 --budget 420
+          fi
 
       - name: Typecheck, lint and test
         working-directory: web

@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { canonicalGroup, CATEGORY_ORDER } from './categories.mjs';
 import { channelKey, cleanName, countryFrom } from './m3u.mjs';
+import { staticNote } from './check.mjs';
 
 export const STATUS_VERSION = 2;
 
@@ -104,6 +105,10 @@ export function scanPriority(url, prevEntry, activeUrlSet) {
 
 /** Source tuple: [url, state, failures, checkedAt (unix seconds), note] */
 export function sourceTuple(url, res) {
+  // Browser-blocked links are incompatible even when they were never checked
+  // (unchecked http links used to be carried as "unverified" and failed on play).
+  const blocked = staticNote(url, true);
+  if (blocked) return [url, 'incompatible', 0, res.checkedAt || 0, blocked];
   return [url, res.state, res.failures || 0, res.checkedAt || 0, res.note || ''];
 }
 

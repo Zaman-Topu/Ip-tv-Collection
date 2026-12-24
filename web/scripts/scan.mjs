@@ -42,7 +42,7 @@ function parseArgs(argv) {
     timeout: 6000,
     subTimeout: 5000,
     budget: 0,
-    origin: 'https://zaman-topu.github.io',
+    origin: 'https://zaman-topu.is-a.dev',
     quiet: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -156,6 +156,9 @@ async function main() {
   log(`scan: ${channels.length} channels, ${channels.reduce((n, c) => n + c.urls.length, 0)} sources, ${prevMap.size} previous states`);
 
   // 2. Tasks: every unique source, ordered live-priority -> catalog lists -> the rest.
+  // Within a priority, sources that were checked longest ago go first, so short
+  // (budgeted) runs rotate through the whole catalog instead of re-checking the
+  // same head every time.
   const tasks = [];
   channels.forEach((ch, chIndex) => {
     ch.urls.forEach((url, urlIndex) => {
@@ -163,7 +166,8 @@ async function main() {
       tasks.push({ url, chIndex, urlIndex, prevEntry, priority: scanPriority(url, prevEntry, priorityUrls) });
     });
   });
-  tasks.sort((a, b) => a.priority - b.priority);
+  const lastChecked = (task) => (task.prevEntry ? task.prevEntry[3] || 0 : 0);
+  tasks.sort((a, b) => a.priority - b.priority || lastChecked(a) - lastChecked(b));
 
   const resultsByChannel = new Map(channels.map((ch) => [ch.id, Array.from({ length: ch.urls.length })]));
 

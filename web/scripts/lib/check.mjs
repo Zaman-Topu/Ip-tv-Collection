@@ -25,6 +25,26 @@ export function extensionOf(pathname) {
   return last.slice(dot + 1).toLowerCase();
 }
 
+/**
+ * Browser-blocked sources that need no network check: http on an HTTPS page,
+ * non-HTTP(S) protocols, DASH, and container formats browsers cannot play.
+ * Returns the note code ('' when the URL can be checked normally).
+ */
+export function staticNote(rawUrl, httpsOnly = true) {
+  let url;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return '';
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return 'scheme';
+  if (url.protocol === 'http:' && httpsOnly) return 'http';
+  const ext = extensionOf(url.pathname);
+  if (ext === 'mpd') return 'dash';
+  if (NON_PLAYABLE_FORMATS.has(ext)) return 'format';
+  return '';
+}
+
 export function corsAllows(res, origin) {
   const value = res.headers.get('access-control-allow-origin');
   if (!value) return false;
@@ -178,7 +198,7 @@ function statusClass(status) {
  * @returns {Promise<{state: 'live'|'unverified'|'incompatible'|'dead', failures: number, checkedAt: number, note: string}>}
  */
 export async function checkSource(rawUrl, prev, opts = {}) {
-  const origin = opts.origin || 'https://zaman-topu.github.io';
+  const origin = opts.origin || 'https://zaman-topu.is-a.dev';
   const timeoutMs = opts.timeoutMs ?? 6000;
   const subTimeoutMs = opts.subTimeoutMs ?? 5000;
   const httpsOnly = opts.httpsOnly !== false;
@@ -201,12 +221,10 @@ export async function checkSource(rawUrl, prev, opts = {}) {
     return hard('invalid');
   }
 
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') return ok('incompatible', 'scheme');
-  if (url.protocol === 'http:' && httpsOnly) return ok('incompatible', 'http');
+  const blocked = staticNote(rawUrl, httpsOnly);
+  if (blocked) return ok('incompatible', blocked);
 
   const ext = extensionOf(url.pathname);
-  if (ext === 'mpd') return ok('incompatible', 'dash');
-  if (NON_PLAYABLE_FORMATS.has(ext)) return ok('incompatible', 'format');
 
   if (DIRECT_FORMATS.has(ext)) {
     try {
