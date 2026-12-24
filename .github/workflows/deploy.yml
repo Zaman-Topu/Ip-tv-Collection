@@ -31,7 +31,7 @@ jobs:
   build:
     name: Check, scan and build
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 85
     env:
       # Full scan on the weekly schedule, a manual "full" run, and every push.
       FULL_SCAN: ${{ github.event_name == 'push' || github.event.schedule == '30 0 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.full) }}
@@ -71,18 +71,18 @@ jobs:
 
       - name: Live scan (manifest -> variant -> segment, CORS, HTTPS)
         working-directory: web
-        timeout-minutes: 60
+        timeout-minutes: 70
         run: |
           PREV=""
           if [ -f .cache/status.prev.json ]; then PREV="--prev .cache/status.prev.json"; fi
-          # Low concurrency + longer timeouts give accurate results; very high
-          # concurrency makes the checker itself time out on working streams.
+          # 12s/11s timeouts and moderate concurrency give accurate results: shorter
+          # timeouts or very high concurrency make working slow streams look timed out.
           if [ "$FULL_SCAN" = "true" ]; then
             echo "Mode: FULL scan (every source)"
-            node scripts/scan.mjs $PREV --out public/status.json --concurrency 120 --timeout 9000 --sub-timeout 8000 --budget 3000
+            node scripts/scan.mjs $PREV --out public/status.json --concurrency 100 --timeout 12000 --sub-timeout 11000 --budget 3600
           else
             echo "Mode: incremental scan (oldest checked first)"
-            node scripts/scan.mjs $PREV --out public/status.json --concurrency 100 --timeout 8000 --sub-timeout 7000 --budget 420
+            node scripts/scan.mjs $PREV --out public/status.json --concurrency 80 --timeout 12000 --sub-timeout 11000 --budget 420
           fi
 
       - name: Typecheck, lint and test
