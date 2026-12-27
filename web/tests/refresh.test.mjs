@@ -1,0 +1,223 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  REFRESH_SOURCES,
+  appendDelta,
+  candidateFromEntry,
+  checkCandidates,
+  formatEntry,
+  planCandidates,
+} from '../scripts/lib/refresh.mjs';
+
+const entry = (name, url, extra = {}) => ({
+  name,
+  url,
+  logo: '',
+  rawGroup: '',
+  tvgId: '',
+  tvgCountry: '',
+  ...extra,
+});
+
+test('refresh source list: unique HTTPS playlists for BD and global', () => {
+  const scopes = new Set(REFRESH_SOURCES.map((s) => s.scope));
+  assert.deepEqual([...scopes].sort(), ['bd', 'global']);
+  assert.equal(new Set(REFRESH_SOURCES.map((s) => s.url)).size, REFRESH_SOURCES.length);
+  assert.ok(REFRESH_SOURCES.every((s) => s.url.startsWith('https://')));
+  assert.ok(REFRESH_SOURCES.filter((s) => s.scope === 'bd').length >= 10);
+  assert.ok(REFRESH_SOURCES.filter((s) => s.scope === 'global').length >= 10);
+});
+
+test('candidateFromEntry keeps only safe HTTPS entries and clean metadata', () => {
+  const ok = candidateFromEntry(
+    entry('Alpha TV (720p)', 'https://a.test/alpha.m3u8', {
+      rawGroup: 'News',
+      tvgId: 'AlphaTV.bd@SD',
+      logo: 'https://a.test/logo.png',
+    }),
+    { scope: 'bd', source: 'test' }
+  );
+  assert.equal(ok.name, 'Alpha TV');
+  assert.equal(ok.key, 'alpha tv');
+  assert.equal(ok.group, 'News');
+  assert.equal(ok.country, 'BD');
+  assert.equal(ok.tvgId, 'AlphaTV.bd@SD');
+  assert.equal(ok.logo, 'https://a.test/logo.png');
+  assert.equal(ok.scope, 'bd');
+
+  assert.equal(candidateFromEntry(entry('Beta', 'http://a.test/b.m3u8')), null);
+  assert.equal(candidateFromEntry(entry('Beta', 'rtmp://a.test/live')), null);
+  assert.equal(candidateFromEntry(entry('Beta', 'https://a.test/b.mpd')), null);
+  assert.equal(candidateFromEntry(entry('Beta', 'https://a.test/b.mkv')), null);
+  assert.equal(candidateFromEntry(entry('Adult XXX', 'https://a.test/c.m3u8')), null);
+  assert.equal(candidateFromEntry(entry('Porn TV', 'https://a.test/c.m3u8', { rawGroup: 'Adult' })), null);
+  assert.equal(candidateFromEntry(entry('[NO PUBLIC STREAM]', 'https://a.test/d.m3u8')), null);
+  assert.equal(candidateFromEntry(entry('***', 'https://a.test/e.m3u8')), null);
+
+  // Unsafe metadata is dropped or cleaned, never passed through raw.
+  const dirty = candidateFromEntry(
+    entry('Gamma TV', 'https://a.test/g.m3u8', {
+      rawGroup: 'News',
+      tvgId: 'bad id with "quotes"',
+      logo: 'javascript:alert(1)',
+    })
+  );
+  assert.equal(dirty.tvgId, '');
+  assert.equal(dirty.logo, '');
+  assert.equal(dirty.group, 'News');
+});
+
+test('planCandidates checks BD first, removes duplicates and caps channels', () => {
+  const lists = [
+    {
+      label: 'global',
+      scope: 'global',
+      entries: [
+        entry('Global News', 'https://a.test/g1.m3u8'),
+        entry('Global News (Backup)', 'https://a.test/g2.m3u8'),
+        entry('Global News (Backup 2)', 'https://a.test/g3.m3u8'),
+        entry('Known', 'https://a.test/known.m3u8'),
+        entry('Bad', 'http://a.test/bad.m3u8'),
+        entry('XXX Porn', 'https://a.test/adult.m3u8'),
+      ],
+    },
+    {
+      label: 'bd',
+      scope: 'bd',
+      entries: [
+        entry('BD One', 'https://a.test/bd1.m3u8', { rawGroup: 'News', tvgCountry: 'BD' }),
+        entry('BD One (Backup)', 'https://a.test/bd1.m3u8'),
+        entry('BD Two', 'https://a.test/bd2.m3u8', { rawGroup: 'News', tvgCountry: 'BD' }),
+      ],
+    },
+  ];
+  const out = planCandidates(lists, {
+    knownUrls: new Set(['https://a.test/known.m3u8']),
+    customCounts: new Map(),
+    maxPerChannel: 2,
+    channelLimit: 3,
+  });
+  assert.deepEqual(
+    out.map((c) => c.url),
+    ['https://a.test/bd1.m3u8', 'https://a.test/bd2.m3u8', 'https://a.test/g1.m3u8', 'https://a.test/g2.m3u8']
+  );
+  assert.equal(out[0].scope, 'bd');
+  assert.equal(out[0].group, 'News');
+
+  // A channel that already has 2 custom links gets only 1 more (limit 3).
+  const capped = planCandidates(lists, {
+    knownUrls: new Set(['https://a.test/known.m3u8']),
+    customCounts: new Map([['global news', 2]]),
+    maxPerChannel: 2,
+    channelLimit: 3,
+  });
+  assert.deepEqual(capped.filter((c) => c.key === 'global news').map((c) => c.url), ['https://a.test/g1.m3u8']);
+
+  // A channel at the limit gets nothing.
+  const full = planCandidates(lists, {
+    knownUrls: new Set(['https://a.test/known.m3u8']),
+    customCounts: new Map([['global news', 3]]),
+    maxPerChannel: 2,
+    channelLimit: 3,
+  });
+  assert.equal(full.some((c) => c.key === 'global news'), false);
+});
+
+test('formatEntry and appendDelta append one block and keep old text intact', () => {
+  const cand = candidateFromEntry(
+    entry('Delta TV', 'https://a.test/d.m3u8', {
+      rawGroup: 'Sports',
+      tvgCountry: 'BD',
+      tvgId: 'DeltaTV.bd@SD',
+      logo: 'https://a.test/d.png',
+    }),
+    { scope: 'bd', source: 'test' }
+  );
+  const line =
+    '#EXTINF:-1 tvg-id="DeltaTV.bd@SD" tvg-logo="https://a.test/d.png" tvg-country="BD" group-title="Sports",Delta TV\n' +
+    'https://a.test/d.m3u8';
+  assert.equal(formatEntry(cand), line);
+
+  const existing = '#EXTM3U\n#EXTINF:-1,Old\nhttps://a.test/old.m3u8\n';
+  const delta = appendDelta(existing, [cand], { date: '2026-12-28' });
+  assert.equal(
+    delta,
+    '\n# Source refresh 2026-12-28: verified live streams from public BD and global playlists (HTTPS + CORS checked).\n' +
+      line +
+      '\n'
+  );
+  assert.ok((existing + delta).startsWith(existing));
+  assert.equal(appendDelta(existing, [], { date: '2026-12-28' }), '');
+
+  // A file without a trailing newline still gets a clean blank line.
+  const noNewline = '#EXTM3U\n#EXTINF:-1,Old\nhttps://a.test/old.m3u8';
+  assert.ok(appendDelta(noNewline, [cand], { date: '2026-12-28' }).startsWith('\n\n# Source refresh'));
+});
+
+test('checkCandidates accepts only live results and enforces caps and budget', async () => {
+  const candidates = [
+    { key: 'a', url: 'https://a.test/1.m3u8', scope: 'bd' },
+    { key: 'a', url: 'https://a.test/2.m3u8', scope: 'bd' },
+    { key: 'a', url: 'https://a.test/3.m3u8', scope: 'bd' },
+    { key: 'b', url: 'https://a.test/4.m3u8', scope: 'global' },
+    { key: 'c', url: 'https://a.test/5.m3u8', scope: 'global' },
+    { key: 'd', url: 'https://a.test/6.m3u8', scope: 'global' },
+  ];
+  const states = {
+    'https://a.test/1.m3u8': 'live',
+    'https://a.test/2.m3u8': 'live',
+    'https://a.test/3.m3u8': 'live',
+    'https://a.test/4.m3u8': 'unverified',
+    'https://a.test/5.m3u8': 'incompatible',
+    'https://a.test/6.m3u8': 'live',
+  };
+  const calls = [];
+  const check = async (url) => {
+    calls.push(url);
+    return { state: states[url], failures: 0, checkedAt: 1, note: '' };
+  };
+  const out = await checkCandidates(candidates, {
+    check,
+    concurrency: 1,
+    maxNew: 3,
+    maxPerChannel: 2,
+    channelLimit: 3,
+    customCounts: new Map([['c', 2]]),
+    now: 100,
+  });
+  // a: two live accepted, third over the per-run cap; b unverified; c at channel
+  // limit; d live -> reaches maxNew 3.
+  assert.deepEqual(
+    out.accepted.map((c) => c.url),
+    ['https://a.test/1.m3u8', 'https://a.test/2.m3u8', 'https://a.test/6.m3u8']
+  );
+  assert.equal(out.checked, 6);
+  assert.equal(out.budgetReached, false);
+  assert.equal(calls.length, 6);
+
+  // A thrown checker error never crashes the run or accepts a link.
+  const boom = await checkCandidates([{ key: 'x', url: 'https://a.test/x.m3u8' }], {
+    check: async () => {
+      throw new Error('boom');
+    },
+    concurrency: 1,
+    now: 100,
+  });
+  assert.equal(boom.accepted.length, 0);
+  assert.equal(boom.checked, 1);
+
+  // Deadline in the past: no checks start and the run reports the budget hit.
+  let started = 0;
+  const late = await checkCandidates(candidates, {
+    check: async () => {
+      started += 1;
+      return { state: 'live', failures: 0, checkedAt: 1, note: '' };
+    },
+    concurrency: 1,
+    deadline: Date.now() - 1,
+    now: 100,
+  });
+  assert.equal(started, 0);
+  assert.equal(late.accepted.length, 0);
+  assert.equal(late.budgetReached, true);
+});

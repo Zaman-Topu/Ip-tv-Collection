@@ -1,8 +1,9 @@
 name: Check, Build & Deploy Web
 
-# One workflow: live scan -> typecheck -> lint -> test -> build -> GitHub Pages.
-# Hourly and on every push: incremental scan (sources checked longest ago go first).
-# Weekly (Sunday 00:30 UTC) and manual "Full scan" runs: full scan of every source.
+# Live scan -> typecheck -> lint -> test -> build -> GitHub Pages.
+# Pushes and the hourly schedule run the incremental scan (oldest checked first).
+# The weekly full scan is its own workflow (full-scan.yml) and queue, so a pending
+# hourly run can never replace it while both wait for runners.
 # The repository is public; change the hourly cron to '0 */3 * * *' if it becomes private.
 on:
   push:
@@ -10,8 +11,13 @@ on:
       - main
   schedule:
     - cron: '0 * * * *'
-    - cron: '30 0 * * 0'
   workflow_dispatch:
+    inputs:
+      full:
+        description: 'Full scan: check every source'
+        type: boolean
+        default: false
+  workflow_call:
     inputs:
       full:
         description: 'Full scan: check every source'
@@ -23,19 +29,19 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
     name: Check, scan and build
     runs-on: ubuntu-latest
     timeout-minutes: 85
+    # Full scans get their own queue so regular pending runs cannot replace them.
+    concurrency:
+      group: "scan-${{ inputs.full && 'full' || 'regular' }}"
+      cancel-in-progress: false
     env:
-      # Full scan only on the weekly schedule and a manual "Full scan" run.
+      # Full scan only for a manual "Full scan" run or the weekly full-scan workflow.
       # Pushes and the hourly schedule run the incremental scan.
-      FULL_SCAN: ${{ github.event.schedule == '30 0 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.full) }}
+      FULL_SCAN: ${{ inputs.full }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -122,6 +128,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    # Every deploy shares one queue, whichever workflow started the scan.
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

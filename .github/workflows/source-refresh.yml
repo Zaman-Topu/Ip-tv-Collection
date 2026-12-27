@@ -1,0 +1,68 @@
+name: Weekly Source Refresh
+
+# Every Monday 02:15 UTC (08:15 Dhaka): fetch public BD/global playlists, test
+# every new HTTPS link with the project checker, and append only verified live
+# streams to custom_playlist.m3u. The push triggers an incremental scan/deploy.
+# Manual start: Actions -> Weekly Source Refresh -> Run workflow.
+on:
+  schedule:
+    - cron: '15 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: source-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Test new playlists and append verified live streams
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test new public BD and global playlists
+        working-directory: web
+        timeout-minutes: 30
+        run: >-
+          node scripts/refresh-sources.mjs
+          --concurrency 60
+          --timeout 12000
+          --sub-timeout 11000
+          --budget 1200
+          --max-new 250
+
+      - name: Commit and push verified live streams
+        run: |
+          if git diff --quiet -- custom_playlist.m3u; then
+            echo "No new verified live streams this week."
+            exit 0
+          fi
+          git diff --stat -- custom_playlist.m3u
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add custom_playlist.m3u
+          git diff --cached --check
+          git commit -m "feat(playlist): weekly refresh adds verified live streams"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase -X theirs origin/main
+            if git push origin HEAD:main; then
+              echo "Pushed verified live streams to main."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Could not push after 3 attempts." >&2
+          exit 1

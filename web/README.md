@@ -15,7 +15,8 @@
    - `public/logos/<0-3>.json` — চ্যানেল লোগো, পেজ আঁকা শেষ হলে লোড হয়
    - `public/status.json` — পুরো ফাইল (পরের রান এটি লাইভ সাইট থেকে পড়ে)
 4. `.github/workflows/deploy.yml` পরীক্ষা, স্ক্যান, টেস্ট, বিল্ড করে GitHub Pages-এ
-   ডিপ্লয় করে।
+   ডিপ্লয় করে। সাপ্তাহিক full scan আলাদা `full-scan.yml`-এ, আর নতুন সোর্স রিফ্রেশ
+   `source-refresh.yml`-এ চলে।
 
 `status.json` কখনো কমিট হয় না; এটি `.gitignore`-এ আছে।
 
@@ -46,29 +47,29 @@
 
 ## ৩. সময়সূচি (schedule)
 
-ওয়ার্কফ্লো এখন প্রতি ঘণ্টায় (incremental) আর প্রতি রবিবার একবার (full) চলে (রিপোজিটরি পাবলিক):
+| ওয়ার্কফ্লো ফাইল | কখন চলে | কী করে |
+| --- | --- | --- |
+| `deploy.yml` | `main`-এ পুশ, প্রতি ঘণ্টায় (`0 * * * *`), ম্যানুয়াল | incremental scan → টেস্ট → বিল্ড → ডিপ্লয় |
+| `full-scan.yml` | প্রতি রবিবার 00:30 UTC (`30 0 * * 0`), ম্যানুয়াল | সব সোর্সের full scan → টেস্ট → বিল্ড → ডিপ্লয় |
+| `source-refresh.yml` | প্রতি সোমবার 02:15 UTC (`15 2 * * 1`), ম্যানুয়াল | নতুন পাবলিক BD/global লিংক চেক করে `custom_playlist.m3u`-তে live স্ট্রিম যোগ |
 
-```yaml
-on:
-  schedule:
-    - cron: '0 * * * *'      # প্রতি ঘণ্টায়: সবচেয়ে পুরনো চেক হওয়া সোর্স আগে
-    - cron: '30 0 * * 0'     # প্রতি রবিবার 00:30 UTC: সব সোর্স ফুল স্ক্যান
-```
-
-- রিপোজিটরি প্রাইভেট হলে প্রথম cron বদলে দিন: `'0 */3 * * *'` (প্রতি ৩ ঘণ্টায়)।
-- সময়সূচি বন্ধ করতে চাইলে `schedule:` অংশটি মুছে দিন।
-- বন্ধ থাকা অবস্থায় আবার চালু করতে `schedule:` অংশটি আবার যোগ করে কমিট করুন।
-- হাতে চালাতে: **Actions → Check, Build & Deploy Web → Run workflow**।
-  ফুল স্ক্যান চাইলে `Full scan` টিক দিন।
-- `main`-এ পুশ করলে ও ঘণ্টার শিডিউলে শুধু incremental স্ক্যান চলে;
-  ফুল স্ক্যান শুধু সাপ্তাহিক শিডিউলে ও ম্যানুয়াল `Full scan`-এ চলে।
+- `main`-এ পুশ করলে ও ঘণ্টার শিডিউলে শুধু incremental স্ক্যান চলে (সবচেয়ে পুরনো
+  `checkedAt` সোর্স আগে)।
+- ফুল স্ক্যান শুধু সাপ্তাহিক শিডিউলে ও ম্যানুয়াল অপশনে চলে। হাতে চালাতে
+  **Actions → Weekly Full Scan → Run workflow** (অথবা
+  **Check, Build & Deploy Web → Run workflow**-এ `Full scan` টিক দিন)।
+- `full-scan.yml` আলাদা ওয়ার্কফ্লো ও আলাদা কিউ ব্যবহার করে, তাই ঘণ্টার incremental রান
+  কিউতে থাকলেও সাপ্তাহিক full scan বাতিল হয় না।
+- ফুল স্ক্যানে (`--budget 3600`, concurrency 100, timeout 12s/11s) ২৬,০৮৮ সোর্সের
+  পুরো ক্যাটালগ পরীক্ষা করতে ১৭.৬ মিনিট লেগেছে; বাজেট ৬০ মিনিট, job timeout ৮৫ মিনিট।
+  কাজের স্ট্রিম যেন ভুয়া টাইমআউট না খায়, তাই timeout বড় আর concurrency মাঝারি রাখা হয়।
+  বাজেট শেষ হলে বাকি সোর্সের আগের অবস্থা থেকে যায় এবং পরের রানে সেগুলো আগে চেক হয়।
 - ঘণ্টার রানে স্ক্যানার ৭ মিনিট (`--budget 420`) চলে; শেষ না হলে বাকি সোর্সের
   আগের অবস্থা রেখে দেয়, আর পরের রানে সবচেয়ে পুরনো (`checkedAt`) সোর্স আগে নেয়,
   তাই ধীরে ধীরে পুরো ক্যাটালগ কভার হয়।
-- ফুল স্ক্যানে (`--budget 3600`, concurrency 100, timeout 12s) সব সোর্স চেক হয়;
-  রান ৮৫ মিনিটের নিচে থাকে। কাজের স্ট্রিম যেন ভুয়া টাইমআউট না খায়, তাই
-  timeout বড় আর concurrency মাঝারি রাখা হয়। বাজেট শেষ হয়ে গেলে বাকি সোর্সের
-  আগের অবস্থা থেকে যায় এবং পরের রানে সেগুলো আগে চেক হয়।
+- রিপোজিটরি প্রাইভেট হলে `deploy.yml`-এর ঘণ্টার cron বদলে দিন `'0 */3 * * *'`।
+- সময়সূচি বন্ধ করতে চাইলে সংশ্লিষ্ট ফাইলের `schedule:` অংশ মুছে দিন; আবার চালু করতে
+  যোগ করে কমিট করুন।
 
 ## ৪. নতুন চ্যানেল যোগ করা
 
@@ -96,6 +97,24 @@ https://example.com/stream/index.m3u8
 
 নতুন চ্যানেল যোগ করার পর ওয়ার্কফ্লো হাতে চালালেই সাইটে দেখা যাবে।
 
+### সাপ্তাহিক সোর্স রিফ্রেশ (স্বয়ংক্রিয়)
+
+`source-refresh.yml` প্রতি সোমবার `web/scripts/refresh-sources.mjs` চালায়:
+
+- `web/scripts/lib/refresh.mjs`-এর `REFRESH_SOURCES` তালিকার পাবলিক BD ও global M3U
+  প্লেলিস্ট ডাউনলোড করে (একটি সোর্স ব্যর্থ হলে বাকিগুলো চলে)।
+- রিপোজিটরির কোনো তালিকায় আগে থেকে থাকা URL নেয় না; `http://`, DASH, non-HTTPS,
+  adult নাম ও placeholder বাদ দেয়।
+- প্রতিটি নতুন লিংক প্রকল্পের চেকার (`checkSource`: manifest → variant → segment,
+  CORS, HTTPS) দিয়ে পরীক্ষা করে; শুধু `live` ফলাফল `custom_playlist.m3u`-তে যোগ করে।
+- এক চ্যানেলে প্রতি রানে সর্বোচ্চ ২টি ও `custom_playlist.m3u`-তে মোট সর্বোচ্চ ৩টি লিংক
+  রাখে; প্রতি রানে সর্বোচ্চ ২৫০টি নতুন live স্ট্রিম যোগ করে, সময় বাজেট ২০ মিনিট।
+- নতুন কিছু না পেলে ফাইল বদলায় না। কিছু যোগ হলে বট কমিট পুশ করে, যা incremental
+  স্ক্যান ও ডিপ্লয় চালায়; নতুন লিংক priority 0 পায়, তাই প্রথমে চেক হয়।
+- হাতে চালাতে: **Actions → Weekly Source Refresh → Run workflow**।
+- নতুন পাবলিক সোর্স যোগ করতে `web/scripts/lib/refresh.mjs`-এর `REFRESH_SOURCES`
+  তালিকায় `scope` (`bd` বা `global`), `label` ও `url` যোগ করুন।
+
 ## ৫. লোকালি চালানো
 
 ```bash
@@ -111,6 +130,12 @@ npm run dev                 # http://localhost:5173/Ip-tv-Collection/
 ```bash
 node scripts/scan.mjs --prev public/status.json --out public/status.json
 node scripts/split-status.mjs
+```
+
+সোর্স রিফ্রেশ পরীক্ষা করতে (ফাইল লেখে না, `--dry-run`):
+
+```bash
+node scripts/refresh-sources.mjs --dry-run --budget 120
 ```
 
 উপযোগী অপশন: `--limit 200` (শুধু প্রথম ২০০ সোর্স), `--concurrency 100`,
@@ -151,8 +176,9 @@ web/
 │   └── assets/fonts/  Archivo ও JetBrains Mono (সেলফ-হোস্টেড)
 ├── scripts/
 │   ├── scan.mjs       লাইভ স্ক্যানার (CLI)
+│   ├── refresh-sources.mjs  সাপ্তাহিক সোর্স রিফ্রেশ (CLI)
 │   ├── split-status.mjs  status.json ভাগ করা
-│   └── lib/           m3u, categories, check, catalog
+│   └── lib/           m3u, categories, check, catalog, refresh
 ├── tests/             Node টেস্ট (স্ক্যানার ও পার্সার)
 └── public/            favicon, logo, জেনারেটেড ডেটা (gitignored)
 ```

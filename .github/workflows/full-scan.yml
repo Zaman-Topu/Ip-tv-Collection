@@ -1,0 +1,26 @@
+name: Weekly Full Scan
+
+# Every Sunday 00:30 UTC (06:30 Dhaka): full scan of every source, then deploy.
+# Its own workflow and queue keep the hourly incremental run from replacing this
+# pending run, and 00:30 is off the top of the hour to reduce scheduler delay.
+# Manual start: Actions -> Weekly Full Scan -> Run workflow.
+on:
+  schedule:
+    - cron: '30 0 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  full-scan:
+    name: Full scan and deploy
+    uses: ./.github/workflows/deploy.yml
+    with:
+      full: true
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
