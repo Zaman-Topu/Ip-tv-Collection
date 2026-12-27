@@ -83,6 +83,61 @@ export const REFRESH_SOURCES = [
     label: 'LiveTVCollector BD',
     url: 'https://raw.githubusercontent.com/bugsfreeweb/LiveTVCollector/main/LiveTV/Bangladesh/LiveTV.m3u',
   },
+  {
+    scope: 'bd',
+    label: 'Nexonic BD',
+    url: 'https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/bd.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'Open TV Atlas Bangla',
+    url: 'https://iman-py.github.io/open-tv-atlas/playlists/ben/all.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'Doubo Bangla',
+    url: 'https://raw.githubusercontent.com/streamline-iptv/iptv-playlists/dist/languages/ben.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'Free-BD-IPTV all-in-one',
+    url: 'https://raw.githubusercontent.com/dhrubonai/Free-BD-IPTV/main/playlists/free_bd_iptv_all.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'Free-BD-IPTV music',
+    url: 'https://raw.githubusercontent.com/dhrubonai/Free-BD-IPTV/main/playlists/entertainment/music.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'Free-BD-IPTV movies',
+    url: 'https://raw.githubusercontent.com/dhrubonai/Free-BD-IPTV/main/playlists/entertainment/movies.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'Free-BD-IPTV cartoon',
+    url: 'https://raw.githubusercontent.com/dhrubonai/Free-BD-IPTV/main/playlists/entertainment/cartoon.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'Free-BD-IPTV sports',
+    url: 'https://raw.githubusercontent.com/dhrubonai/Free-BD-IPTV/main/playlists/sports.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'Free-BD-IPTV weather',
+    url: 'https://raw.githubusercontent.com/dhrubonai/Free-BD-IPTV/main/playlists/weather.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'iptv-org BD streams',
+    url: 'https://raw.githubusercontent.com/iptv-org/iptv/master/streams/bd.m3u',
+  },
+  {
+    scope: 'bd',
+    label: 'Free-TV India',
+    url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_india.m3u8',
+  },
   // Global
   { scope: 'global', label: 'iptv-org all', url: 'https://iptv-org.github.io/iptv/index.m3u' },
   { scope: 'global', label: 'iptv-org news', url: 'https://iptv-org.github.io/iptv/categories/news.m3u' },
@@ -112,6 +167,182 @@ export const REFRESH_SOURCES = [
     label: 'LiveTVCollector India',
     url: 'https://raw.githubusercontent.com/bugsfreeweb/LiveTVCollector/main/LiveTV/India/LiveTV.m3u',
   },
+  // More iptv-org slices (countries, languages, categories)
+  { scope: 'global', label: 'iptv-org India', url: 'https://iptv-org.github.io/iptv/countries/in.m3u' },
+  { scope: 'global', label: 'iptv-org Hindi', url: 'https://iptv-org.github.io/iptv/languages/hin.m3u' },
+  { scope: 'global', label: 'iptv-org Urdu', url: 'https://iptv-org.github.io/iptv/languages/urd.m3u' },
+  {
+    scope: 'global',
+    label: 'iptv-org animation',
+    url: 'https://iptv-org.github.io/iptv/categories/animation.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org classic',
+    url: 'https://iptv-org.github.io/iptv/categories/classic.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org comedy',
+    url: 'https://iptv-org.github.io/iptv/categories/comedy.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org cooking',
+    url: 'https://iptv-org.github.io/iptv/categories/cooking.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org culture',
+    url: 'https://iptv-org.github.io/iptv/categories/culture.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org family',
+    url: 'https://iptv-org.github.io/iptv/categories/family.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org general',
+    url: 'https://iptv-org.github.io/iptv/categories/general.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org lifestyle',
+    url: 'https://iptv-org.github.io/iptv/categories/lifestyle.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org outdoor',
+    url: 'https://iptv-org.github.io/iptv/categories/outdoor.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org relax',
+    url: 'https://iptv-org.github.io/iptv/categories/relax.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org religious',
+    url: 'https://iptv-org.github.io/iptv/categories/religious.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org science',
+    url: 'https://iptv-org.github.io/iptv/categories/science.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org series',
+    url: 'https://iptv-org.github.io/iptv/categories/series.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org shop',
+    url: 'https://iptv-org.github.io/iptv/categories/shop.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org travel',
+    url: 'https://iptv-org.github.io/iptv/categories/travel.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org weather',
+    url: 'https://iptv-org.github.io/iptv/categories/weather.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org auto',
+    url: 'https://iptv-org.github.io/iptv/categories/auto.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org business',
+    url: 'https://iptv-org.github.io/iptv/categories/business.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org education',
+    url: 'https://iptv-org.github.io/iptv/categories/education.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'iptv-org legislative',
+    url: 'https://iptv-org.github.io/iptv/categories/legislative.m3u',
+  },
+  // More public collections
+  {
+    scope: 'global',
+    label: 'Nexonic all',
+    url: 'https://nexonic-technologies.github.io/nexonic-iptv/playlists/all.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'Nexonic verified',
+    url: 'https://nexonic-technologies.github.io/nexonic-iptv/playlists/verified.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'Open TV Atlas English',
+    url: 'https://iman-py.github.io/open-tv-atlas/playlists/eng/all.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'Doubo all',
+    url: 'https://raw.githubusercontent.com/streamline-iptv/iptv-playlists/dist/index.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'Pluto TV all',
+    url: 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/refs/heads/main/playlists/plutotv_all.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'Samsung TV Plus all',
+    url: 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/refs/heads/main/playlists/samsungtvplus_all.m3u',
+  },
+  {
+    scope: 'global',
+    label: 'Free-TV UK',
+    url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_uk.m3u8',
+  },
+  {
+    scope: 'global',
+    label: 'Free-TV USA',
+    url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_usa.m3u8',
+  },
+  {
+    scope: 'global',
+    label: 'Free-TV news',
+    url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_zz_news_en.m3u8',
+  },
+  {
+    scope: 'global',
+    label: 'Free-TV movies',
+    url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_zz_movies.m3u8',
+  },
+  {
+    scope: 'global',
+    label: 'Free-TV music',
+    url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_zz_music_en.m3u8',
+  },
+  {
+    scope: 'global',
+    label: 'Free-TV documentaries',
+    url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_zz_documentaries_en.m3u8',
+  },
+  // FAST channel collections
+  { scope: 'global', label: 'LG Channels', url: 'https://apsattv.com/lg.m3u' },
+  { scope: 'global', label: 'DistroTV', url: 'https://apsattv.com/distro.m3u' },
+  { scope: 'global', label: 'Vidaa', url: 'https://apsattv.com/vidaa.m3u' },
+  { scope: 'global', label: 'TCL Channel', url: 'https://apsattv.com/tcl.m3u' },
+  { scope: 'global', label: 'Whale TV+', url: 'https://apsattv.com/whaletvplus_all.m3u' },
+  { scope: 'global', label: 'Xiaomi TV+', url: 'https://apsattv.com/xiaomi.m3u' },
+  { scope: 'global', label: 'Rakuten TV UK', url: 'https://apsattv.com/rakuten_uk.m3u' },
+  { scope: 'global', label: 'Rakuten TV France', url: 'https://apsattv.com/rakuten_fr.m3u' },
+  { scope: 'global', label: 'Klowd TV', url: 'https://apsattv.com/klowd.m3u' },
+  { scope: 'global', label: 'Cineverse', url: 'https://apsattv.com/cineverse.m3u' },
 ];
 
 const ADULT = /\b(?:adult|xxx+|porn|erotic|hentai|nude|naked|hustler|brazzers|bangbros|onlyfans|playboy|milf|bdsm|fetish|swinger|sex)\b|18\+/i;
@@ -213,6 +444,23 @@ export function planCandidates(lists, options = {}) {
     }
   }
   return candidates;
+}
+
+/**
+ * Mix BD and global candidates so one scope cannot fill the whole run.
+ * Keeps BD first: for every `bdPerGlobal` BD links, one global link follows.
+ */
+export function balanceScopes(candidates, bdPerGlobal = 2) {
+  const bd = candidates.filter((c) => c.scope === 'bd');
+  const global = candidates.filter((c) => c.scope !== 'bd');
+  const out = [];
+  let b = 0;
+  let g = 0;
+  while (b < bd.length || g < global.length) {
+    for (let i = 0; i < bdPerGlobal && b < bd.length; i += 1) out.push(bd[b++]);
+    if (g < global.length) out.push(global[g++]);
+  }
+  return out;
 }
 
 /** One M3U entry: #EXTINF line with safe attributes followed by the URL. */

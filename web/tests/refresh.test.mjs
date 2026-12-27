@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   REFRESH_SOURCES,
   appendDelta,
+  balanceScopes,
   candidateFromEntry,
   checkCandidates,
   formatEntry,
@@ -121,6 +122,23 @@ test('planCandidates checks BD first, removes duplicates and caps channels', () 
     channelLimit: 3,
   });
   assert.equal(full.some((c) => c.key === 'global news'), false);
+});
+
+test('balanceScopes keeps BD first and gives global a share', () => {
+  const bd = [1, 2, 3, 4].map((n) => ({ scope: 'bd', url: `https://a.test/bd${n}.m3u8` }));
+  const gl = [1, 2].map((n) => ({ scope: 'global', url: `https://a.test/g${n}.m3u8` }));
+  assert.deepEqual(
+    balanceScopes([...bd, ...gl], 2).map((c) => c.url),
+    [
+      'https://a.test/bd1.m3u8',
+      'https://a.test/bd2.m3u8',
+      'https://a.test/g1.m3u8',
+      'https://a.test/bd3.m3u8',
+      'https://a.test/bd4.m3u8',
+      'https://a.test/g2.m3u8',
+    ]
+  );
+  assert.equal(balanceScopes([...bd, ...gl], 2).length, 6);
 });
 
 test('formatEntry and appendDelta append one block and keep old text intact', () => {

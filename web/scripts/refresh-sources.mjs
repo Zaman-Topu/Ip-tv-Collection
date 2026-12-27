@@ -19,6 +19,7 @@ import {
   REFRESH_SOURCES,
   REPO_LISTS,
   appendDelta,
+  balanceScopes,
   checkCandidates,
   fetchSource,
   planCandidates,
@@ -138,13 +139,14 @@ async function main() {
   });
   const okLists = lists.filter(Boolean);
 
-  const candidates = planCandidates(okLists, {
+  const planned = planCandidates(okLists, {
     knownUrls: existing.knownUrls,
     customCounts: existing.customCounts,
     maxPerChannel: args.maxPerChannel,
     channelLimit: args.channelLimit,
   });
-  const plannedBd = candidates.filter((c) => c.scope === 'bd').length;
+  const candidates = balanceScopes(planned);
+  const plannedBd = planned.filter((c) => c.scope === 'bd').length;
   log(
     `refresh: ${okLists.length}/${REFRESH_SOURCES.length} playlists fetched (${failed} failed), ` +
       `${candidates.length} new HTTPS candidates (${plannedBd} BD, ${candidates.length - plannedBd} global)`
