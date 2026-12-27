@@ -414,6 +414,40 @@ export function candidateFromEntry(entry, { scope = 'global', source = '' } = {}
   };
 }
 
+/** A URL is dead after this many hard failures in a row (same rule as the scanner). */
+export const DEAD_AFTER_FAILURES = 3;
+
+/**
+ * Parse the refresh failure memory file. Each line is `<url> <failures>` where
+ * failures counts hard failures in a row (3 = dead); '#' comments are ignored.
+ * Returns a Map of URL -> failure count.
+ */
+export function parseFailureMemory(text) {
+  const counts = new Map();
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const value = line.trim();
+    if (!value || value.startsWith('#')) continue;
+    const m = /^(https:\/\/\S+)\s+(\d+)$/.exec(value);
+    if (!m) continue;
+    const n = Math.min(DEAD_AFTER_FAILURES, Number(m[2]));
+    if (n >= 1) counts.set(m[1], n);
+  }
+  return counts;
+}
+
+/** Serialize failure counts (sorted by URL) for a stable, diff-friendly file. */
+export function formatFailureMemory(counts) {
+  const lines = [...counts.entries()]
+    .filter(([url, n]) => typeof url === 'string' && url.startsWith('https://') && !/\s/.test(url) && n >= 1)
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    .map(([url, n]) => `${url} ${Math.min(DEAD_AFTER_FAILURES, n)}`);
+  if (lines.length === 0) return '';
+  return (
+    '# Source refresh failure memory: "<url> <failures>". 3 = dead, skipped by later passes.\n' +
+    `${lines.join('\n')}\n`
+  );
+}
+
 /**
  * Build the candidate list for one refresh run.
  * BD lists go first. Known URLs, duplicates, adult entries and browser-blocked
@@ -495,7 +529,8 @@ export function appendDelta(existingText, entries, { date = new Date().toISOStri
 /**
  * Test candidates with the project checker (or an injected `check` function in
  * tests). Only results with state `live` are accepted. Work stops at `deadline`
- * (epoch ms) or after `maxNew` live entries.
+ * (epoch ms) or after `maxNew` live entries. `failures` holds failure-count
+ * updates keyed by URL (0 = clear the old count).
  */
 export async function checkCandidates(candidates, options = {}) {
   const check = options.check || checkSource;
@@ -507,6 +542,9 @@ export async function checkCandidates(candidates, options = {}) {
   const deadline = options.deadline ?? Infinity;
   const now = options.now ?? Math.floor(Date.now() / 1000);
   const accepted = [];
+  const dead = [];
+  const failures = new Map();
+  const prevFailures = options.failureCounts || new Map();
   const added = new Map();
   let checked = 0;
 
@@ -517,8 +555,11 @@ export async function checkCandidates(candidates, options = {}) {
       if (accepted.length >= maxNew) return;
       checked += 1;
       let res = null;
+      // Carry earlier hard failures so 3 failures in a row mark the URL dead.
+      const prevCount = prevFailures.get(candidate.url) || 0;
+      const prev = prevCount > 0 ? { state: 'unverified', failures: prevCount, checkedAt: 0, note: '' } : null;
       try {
-        res = await check(candidate.url, null, {
+        res = await check(candidate.url, prev, {
           origin: options.origin || REFRESH_DEFAULTS.origin,
           timeoutMs: options.timeoutMs ?? REFRESH_DEFAULTS.timeoutMs,
           subTimeoutMs: options.subTimeoutMs ?? REFRESH_DEFAULTS.subTimeoutMs,
@@ -527,6 +568,17 @@ export async function checkCandidates(candidates, options = {}) {
         });
       } catch {
         res = null;
+      }
+      if (res) {
+        if (res.state === 'dead') {
+          dead.push(candidate.url);
+          failures.set(candidate.url, DEAD_AFTER_FAILURES);
+        } else if (res.state === 'live' || res.state === 'incompatible') {
+          if (prevCount > 0) failures.set(candidate.url, 0);
+        } else {
+          const n = Math.min(DEAD_AFTER_FAILURES, res.failures || prevCount || 0);
+          if (n > 0) failures.set(candidate.url, n);
+        }
       }
       if (options.onProgress) {
         options.onProgress({ done: checked, live: accepted.length, total: candidates.length });
@@ -545,6 +597,8 @@ export async function checkCandidates(candidates, options = {}) {
   return {
     accepted,
     checked,
+    dead,
+    failures,
     budgetReached: deadline !== Infinity && started < candidates.length,
   };
 }

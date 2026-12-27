@@ -107,10 +107,14 @@ https://example.com/stream/index.m3u8
   adult নাম ও placeholder বাদ দেয়।
 - প্রতিটি নতুন লিংক প্রকল্পের চেকার (`checkSource`: manifest → variant → segment,
   CORS, HTTPS) দিয়ে পরীক্ষা করে; শুধু `live` ফলাফল `custom_playlist.m3u`-তে যোগ করে।
+- চেকারে পরপর ৩ বার hard fail হওয়া (অর্থাৎ `dead`) URL গুলো `refresh_dead_urls.txt`-এ
+  মনে রাখে; পরের রানে সেগুলো আর পরীক্ষা করে না। ১–২ বার ব্যর্থ লিংকের হিসাবও এই
+  ফাইলে থাকে, তাই পরের রানে সেটি আগের ব্যর্থতার সাথে গোনা হয় (`--dry-run` ফাইল লেখে না)।
 - এক চ্যানেলে প্রতি রানে সর্বোচ্চ ২টি ও `custom_playlist.m3u`-তে মোট সর্বোচ্চ ৩টি লিংক
   রাখে; প্রতি রানে সর্বোচ্চ ২৫০টি নতুন live স্ট্রিম যোগ করে, সময় বাজেট ২০ মিনিট।
-- নতুন কিছু না পেলে ফাইল বদলায় না। কিছু যোগ হলে বট কমিট পুশ করে, যা incremental
-  স্ক্যান ও ডিপ্লয় চালায়; নতুন লিংক priority 0 পায়, তাই প্রথমে চেক হয়।
+- নতুন কিছু না পেলে (নতুন live স্ট্রিম বা নতুন dead URL) ফাইল বদলায় না। কিছু যোগ
+  হলে বট `custom_playlist.m3u` ও `refresh_dead_urls.txt` কমিট করে পুশ করে, যা
+  incremental স্ক্যান ও ডিপ্লয় চালায়; নতুন লিংক priority 0 পায়, তাই প্রথমে চেক হয়।
 - হাতে চালাতে: **Actions → Weekly Source Refresh → Run workflow**।
 - নতুন পাবলিক সোর্স যোগ করতে `web/scripts/lib/refresh.mjs`-এর `REFRESH_SOURCES`
   তালিকায় `scope` (`bd` বা `global`), `label` ও `url` যোগ করুন।

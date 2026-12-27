@@ -7,9 +7,9 @@
 //   node scripts/refresh-sources.mjs [--custom file] [--concurrency N]
 //     [--timeout ms] [--sub-timeout ms] [--budget sec] [--max-new N]
 //     [--max-per-channel N] [--channel-limit N] [--origin url]
-//     [--dry-run] [--quiet]
+//     [--dead-file file] [--dry-run] [--quiet]
 
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseM3U, channelKey } from './lib/m3u.mjs';
@@ -18,10 +18,13 @@ import {
   REFRESH_DEFAULTS,
   REFRESH_SOURCES,
   REPO_LISTS,
+  DEAD_AFTER_FAILURES,
   appendDelta,
   balanceScopes,
   checkCandidates,
   fetchSource,
+  formatFailureMemory,
+  parseFailureMemory,
   planCandidates,
 } from './lib/refresh.mjs';
 
@@ -39,6 +42,7 @@ function parseArgs(argv) {
     maxPerChannel: REFRESH_DEFAULTS.maxPerChannel,
     channelLimit: REFRESH_DEFAULTS.channelLimit,
     origin: REFRESH_DEFAULTS.origin,
+    deadFile: resolve(repoRoot, 'refresh_dead_urls.txt'),
     dryRun: false,
     quiet: false,
   };
@@ -75,6 +79,11 @@ function parseArgs(argv) {
       case '--origin':
         args.origin = next();
         break;
+      case '--dead-file': {
+        const value = next();
+        args.deadFile = isAbsolute(value) ? value : resolve(process.cwd(), value);
+        break;
+      }
       case '--dry-run':
         args.dryRun = true;
         break;
@@ -122,8 +131,15 @@ async function main() {
   };
   const startedAt = Date.now();
   const existing = loadExisting(args.custom);
+  // URLs found dead in earlier passes are not tested again. The same file keeps
+  // the failure count (1-2) of links that only failed once or twice so far.
+  const deadText = existsSync(args.deadFile) ? readFileSync(args.deadFile, 'utf8') : '';
+  const failureCounts = parseFailureMemory(deadText);
+  const deadUrls = [...failureCounts].filter(([, n]) => n >= DEAD_AFTER_FAILURES).map(([url]) => url);
+  for (const url of deadUrls) existing.knownUrls.add(url);
   log(
-    `refresh: ${existing.knownUrls.size} known URLs, ${existing.customCounts.size} channels in custom_playlist.m3u`
+    `refresh: ${existing.knownUrls.size} known URLs (${deadUrls.length} remembered dead), ` +
+      `${existing.customCounts.size} channels in custom_playlist.m3u`
   );
 
   // Fetch every public playlist; one dead source never stops the run.
@@ -163,6 +179,7 @@ async function main() {
     maxPerChannel: args.maxPerChannel,
     channelLimit: args.channelLimit,
     customCounts: existing.customCounts,
+    failureCounts,
     origin: args.origin,
     onProgress: ({ done, live, total }) => {
       if (done - lastLog >= 100) {
@@ -181,6 +198,22 @@ async function main() {
       appendFileSync(args.custom, delta);
       appended = outcome.accepted.length;
     }
+  }
+
+  const deadBefore = new Set(deadUrls);
+  if (!args.dryRun && outcome.failures.size > 0) {
+    const beforeText = formatFailureMemory(failureCounts);
+    for (const [url, n] of outcome.failures) {
+      if (n <= 0) failureCounts.delete(url);
+      else failureCounts.set(url, Math.min(DEAD_AFTER_FAILURES, n));
+    }
+    const afterText = formatFailureMemory(failureCounts);
+    if (afterText !== beforeText) writeFileSync(args.deadFile, afterText);
+  }
+  const deadNow = [...failureCounts].filter(([, n]) => n >= DEAD_AFTER_FAILURES).map(([url]) => url);
+  const deadAdded = deadNow.filter((url) => !deadBefore.has(url)).length;
+  if (!args.dryRun && deadAdded > 0) {
+    log(`refresh: remembered ${deadAdded} new dead URLs in ${args.deadFile} (${deadNow.length} total)`);
   }
 
   const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
@@ -202,6 +235,9 @@ async function main() {
       checked: outcome.checked,
       live: outcome.accepted.length,
       appended,
+      dead: outcome.dead.length,
+      deadAdded,
+      deadRemembered: deadNow.length,
       dryRun: args.dryRun,
       budgetReached: outcome.budgetReached,
       byScope,

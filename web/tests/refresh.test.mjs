@@ -1,12 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  DEAD_AFTER_FAILURES,
   REFRESH_SOURCES,
   appendDelta,
   balanceScopes,
   candidateFromEntry,
   checkCandidates,
   formatEntry,
+  formatFailureMemory,
+  parseFailureMemory,
   planCandidates,
 } from '../scripts/lib/refresh.mjs';
 
@@ -238,4 +241,102 @@ test('checkCandidates accepts only live results and enforces caps and budget', a
   assert.equal(started, 0);
   assert.equal(late.accepted.length, 0);
   assert.equal(late.budgetReached, true);
+});
+
+test('failure memory remembers dead URLs after 3 hard failures and skips them later', async () => {
+  const url = 'https://a.test/dead.m3u8';
+  // Hard failures add up across passes; after 3 the URL is dead.
+  const prevs = [];
+  const check = async (_url, prev) => {
+    prevs.push(prev);
+    const failures = (prev?.failures || 0) + 1;
+    return { state: failures >= DEAD_AFTER_FAILURES ? 'dead' : 'unverified', failures, checkedAt: 1, note: 'http-404' };
+  };
+  const counts = new Map();
+  for (let pass = 1; pass <= DEAD_AFTER_FAILURES; pass += 1) {
+    const out = await checkCandidates([{ key: 'a', url, scope: 'bd' }], {
+      check,
+      failureCounts: counts,
+      concurrency: 1,
+      now: 100,
+    });
+    for (const [u, n] of out.failures) {
+      if (n <= 0) counts.delete(u);
+      else counts.set(u, n);
+    }
+    if (pass < DEAD_AFTER_FAILURES) {
+      assert.deepEqual(out.dead, []);
+      assert.equal(counts.get(url), pass);
+    } else {
+      assert.deepEqual(out.dead, [url]);
+      assert.equal(counts.get(url), DEAD_AFTER_FAILURES);
+    }
+  }
+  assert.deepEqual(
+    prevs.map((p) => p?.failures ?? 0),
+    [0, 1, 2]
+  );
+
+  // Serialize, parse, and skip dead URLs when building later candidate lists.
+  const text = formatFailureMemory(counts);
+  assert.ok(text.startsWith('#') && text.includes(`${url} ${DEAD_AFTER_FAILURES}`));
+  const parsed = parseFailureMemory(text);
+  assert.equal(parsed.get(url), DEAD_AFTER_FAILURES);
+  const dead = new Set([...parsed].filter(([, n]) => n >= DEAD_AFTER_FAILURES).map(([u]) => u));
+  const planned = planCandidates(
+    [
+      {
+        label: 'test',
+        scope: 'global',
+        entries: [entry('Dead One', url), entry('Fresh One', 'https://a.test/fresh.m3u8')],
+      },
+    ],
+    { knownUrls: dead, customCounts: new Map() }
+  );
+  assert.deepEqual(planned.map((c) => c.url), ['https://a.test/fresh.m3u8']);
+
+  // Live or incompatible links clear their old count; soft failures keep it.
+  const cleared = await checkCandidates(
+    [
+      { key: 'a', url: 'https://a.test/live.m3u8' },
+      { key: 'b', url: 'https://a.test/bad.m3u8' },
+      { key: 'c', url: 'https://a.test/soft.m3u8' },
+    ],
+    {
+      check: async (u, prev) =>
+        u.includes('live')
+          ? { state: 'live', failures: 0, checkedAt: 1, note: '' }
+          : u.includes('bad')
+            ? { state: 'incompatible', failures: 0, checkedAt: 1, note: 'cors' }
+            : { state: 'unverified', failures: prev?.failures ?? 0, checkedAt: 1, note: 'timeout' },
+      failureCounts: new Map([
+        ['https://a.test/live.m3u8', 2],
+        ['https://a.test/bad.m3u8', 1],
+        ['https://a.test/soft.m3u8', 2],
+      ]),
+      concurrency: 1,
+      now: 100,
+    }
+  );
+  assert.equal(cleared.failures.get('https://a.test/live.m3u8'), 0);
+  assert.equal(cleared.failures.get('https://a.test/bad.m3u8'), 0);
+  assert.equal(cleared.failures.get('https://a.test/soft.m3u8'), 2);
+  assert.deepEqual(cleared.dead, []);
+
+  // Parsing ignores comments and bad lines; formatting sorts URLs and drops zero counts.
+  const parsedBad = parseFailureMemory('# c\n\nhttp://insecure.test/x.m3u8 3\nhttps://a.test/ok.m3u8 2\njunk\nhttps://a.test/z.m3u8 9\n');
+  assert.deepEqual([...parsedBad], [
+    ['https://a.test/ok.m3u8', 2],
+    ['https://a.test/z.m3u8', 3],
+  ]);
+  const formatted = formatFailureMemory(
+    new Map([
+      ['https://a.test/z.m3u8', 1],
+      ['https://a.test/a.m3u8', 3],
+      ['https://a.test/gone.m3u8', 0],
+    ])
+  );
+  assert.ok(formatted.indexOf('https://a.test/a.m3u8 3') < formatted.indexOf('https://a.test/z.m3u8 1'));
+  assert.equal(formatted.includes('gone'), false);
+  assert.equal(formatFailureMemory(new Map()), '');
 });

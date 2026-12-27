@@ -45,16 +45,16 @@ jobs:
 
       - name: Commit and push verified live streams
         run: |
-          if git diff --quiet -- custom_playlist.m3u; then
-            echo "No new verified live streams this week."
+          if git diff --quiet -- custom_playlist.m3u refresh_dead_urls.txt; then
+            echo "No new verified live streams or dead URLs this week."
             exit 0
           fi
-          git diff --stat -- custom_playlist.m3u
+          git diff --stat -- custom_playlist.m3u refresh_dead_urls.txt
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add custom_playlist.m3u
+          git add custom_playlist.m3u refresh_dead_urls.txt
           git diff --cached --check
-          git commit -m "feat(playlist): weekly refresh adds verified live streams"
+          git commit -m "feat(refresh): weekly refresh updates verified live streams and dead URL memory"
           for attempt in 1 2 3; do
             git fetch origin main
             git rebase -X theirs origin/main
